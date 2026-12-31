@@ -1,7 +1,7 @@
 const vec3 WARM = vec3(1.0, 0.60, 0.31);
 
 // Vanilla light level to brightness: a long, soft falloff with a hot core.
-float lampCurve(float l) { return pow(l, 5.0) * 2.1 + l * l * 0.34; }
+float lampCurve(float l) { return pow(l, 5.0) * 2.5 + l * l * 0.42; }
 
 vec3 lampLight(vec3 player, vec3 normal, float level) {
     vec3 tint = WARM;
