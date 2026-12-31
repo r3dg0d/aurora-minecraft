@@ -60,7 +60,7 @@ loom {
         client {
             client()
             source sourceSets.dev
-            runDir = target == newest ? 'run' : "run-${target}"
+            runDir = project.findProperty('runDir') ?: target == newest ? 'run' : "run-${target}"
             vmArgs '-Xmx2560M', '-XX:+UseCompactObjectHeaders'
         }
     }
