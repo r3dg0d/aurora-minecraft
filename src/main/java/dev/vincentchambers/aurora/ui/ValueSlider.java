@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.ui;
 
+import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.core.Colors;
 import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Tween;
@@ -33,6 +34,7 @@ public final class ValueSlider extends AbstractWidget {
     private Runnable grabbed = () -> {
     };
     private boolean dragging;
+    private double clicked = -1.0;
 
     public ValueSlider(int width, Component label, Supplier<Float> get, Consumer<Float> set, float min, float max, float step, float neutral, DoubleFunction<String> format) {
         super(0, 0, width, HEIGHT, label);
@@ -96,7 +98,10 @@ public final class ValueSlider extends AbstractWidget {
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
         this.grabbed.run();
-        if (doubleClick) {
+        // The game counts two quick clicks anywhere as a double click.
+        boolean again = doubleClick && Clock.now() - this.clicked < 0.4;
+        this.clicked = Clock.now();
+        if (again) {
             this.set.accept(this.neutral);
         } else if (event.y() >= this.getY() + 8) {
             this.dragging = true;
