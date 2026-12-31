@@ -273,5 +273,6 @@
   "aurora.hud_editor.arrange.standard": "Standard",
   "aurora.hud_editor.arrange.compact": "Compact",
   "aurora.hud_editor.arrange.corner": "Corner",
-  "aurora.hud_editor.arrange.spread": "Spread"
+  "aurora.hud_editor.arrange.spread": "Spread",
+  "aurora.hud.experience": "Experience"
 }

@@ -19,6 +19,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.contextualbar.ContextualBar;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
@@ -30,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -93,6 +95,30 @@ abstract class HudMixin {
             }
         }, rarities);
         ci.cancel();
+    }
+
+    @Unique
+    private static void aurora$experience(GuiGraphicsExtractor g, Runnable body) {
+        if (HudRenderer.active()) {
+            HudLayout.draw(g, "experience", g.guiWidth() / 2 - 91, g.guiHeight() - 29, 182, 5, body);
+        } else {
+            body.run();
+        }
+    }
+
+    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground"))
+    private void aurora$barBack(ContextualBar bar, GuiGraphicsExtractor g/*+delta*/, Operation<Void> original) {
+        aurora$experience(g, () -> original.call(bar, g/*+delta*/));
+    }
+
+    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState"))
+    private void aurora$barFront(ContextualBar bar, GuiGraphicsExtractor g/*+delta*/, Operation<Void> original) {
+        aurora$experience(g, () -> original.call(bar, g/*+delta*/));
+    }
+
+    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel"))
+    private void aurora$barLevel(GuiGraphicsExtractor g, Font font, int level, Operation<Void> original) {
+        aurora$experience(g, () -> original.call(g, font, level));
     }
 
     /** The name of the item just chosen, on its own small plate. */
