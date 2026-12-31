@@ -1,0 +1,8 @@
+AURORA Resource Enhancements
+Copyright (c) 2026 Vincent Chambers
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Every image in this pack is computed by tools/build_resourcepack.py in the AURORA repository.
+It contains no Minecraft assets. AURORA is not affiliated with Mojang or Microsoft.
