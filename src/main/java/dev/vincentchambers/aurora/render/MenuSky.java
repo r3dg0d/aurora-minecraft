@@ -47,7 +47,7 @@ public final class MenuSky {
         Theme t = Draw.theme();
         float time = Motion.spatial() ? (float) (Clock.now() % 3600.0) + 40.0F : 40.0F;
         Matrix4f palette = new Matrix4f(rgb(t.primary()), rgb(t.secondary()), rgb(t.tertiary()), rgb(base(t)));
-        Gpu.fullscreen("AURORA menu sky", AuroraPipelines.MENU_SKY, target, new Vector4f(time, FADE.value(), t.dark() ? 0.85F : 0.5F, 0.0F),
+        Gpu.fullscreen("AURORA menu sky", AuroraPipelines.MENU_SKY, target, new Matrix4f(), new Vector4f(time, FADE.value(), t.dark() ? 0.85F : 0.5F, 0.0F),
             new Vector3f(parallaxX, parallaxY, 0.0F), palette, p -> {
             });
     }

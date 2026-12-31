@@ -1,5 +1,7 @@
 package dev.vincentchambers.aurora.render;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.vincentchambers.aurora.Aurora;
@@ -20,14 +22,17 @@ import org.jspecify.annotations.Nullable;
 
 /** Aurora borealis in the overworld sky. Drawn with the sky, so terrain, clouds and fog cover it naturally. */
 public final class SkyAurora {
+    private static @Nullable TextureTarget texture;
+    private static boolean visible;
     private static float level;
     private static long lastFrame;
 
     private SkyAurora() {
     }
 
-    /** Draws into {@code pass}, or into a pass of its own when null. */
-    public static void render(SkyRenderState sky, @Nullable RenderPass pass, CameraRenderState camera) {
+    /** Paints this frame's aurora into its own half-resolution texture. Must run outside any render pass. */
+    public static void prepare(SkyRenderState sky, CameraRenderState camera) {
+        visible = false;
         AuroraConfig.World cfg = AuroraConfig.get().world;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel world = mc.level;
@@ -52,16 +57,32 @@ public final class SkyAurora {
         Matrix4f toWorld = new Matrix4f(camera.projectionMatrix).mul(camera.viewRotationMatrix).invert();
         Matrix4f palette = "theme".equals(cfg.auroraPalette) ? themed(Draw.theme()) : natural();
         float time = cfg.auroraMotion ? Motion.enabled() ? now / 1_000_000L % 7_200_000L / 1000.0F : 0.0F : 40.0F;
-        var transforms = RenderSystem.getDynamicUniforms().writeTransform(toWorld,
-            new Vector4f(time, strength, AdaptiveQuality.auroraSamples(Math.clamp(cfg.auroraQuality, 8, 64)), 0.0F), new Vector3f(), palette);
-        if (pass == null) {
-            Gpu.worldPass("AURORA borealis", AuroraPipelines.SKY_AURORA, transforms);
+        RenderTarget screen = Gpu.screen();
+        int w = Math.max(1, screen.width / 2);
+        int h = Math.max(1, screen.height / 2);
+        if (texture == null || texture.width != w || texture.height != h) {
+            if (texture != null) {
+                texture.destroyBuffers();
+            }
+            texture = Gpu.target("sky aurora", w, h);
+        }
+        Gpu.fullscreen("AURORA borealis", AuroraPipelines.SKY_AURORA, texture, toWorld,
+            new Vector4f(time, strength, AdaptiveQuality.auroraSamples(Math.clamp(cfg.auroraQuality, 8, 64)), 0.0F), new Vector3f(), palette, p -> {
+            });
+        visible = true;
+    }
+
+    /** Adds the prepared aurora to the sky: into {@code pass}, or into a pass of its own when null. */
+    public static void composite(@Nullable RenderPass pass) {
+        if (!visible) {
             return;
         }
-        pass.pushDebugGroup(() -> "AURORA borealis");
-        Gpu.draw(pass, AuroraPipelines.SKY_AURORA, transforms, p -> {
-        });
-        pass.popDebugGroup();
+        var transforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(), new Vector4f(1.0F), new Vector3f(), new Matrix4f());
+        if (pass == null) {
+            Gpu.worldPass("AURORA borealis", AuroraPipelines.SKY_AURORA_COMPOSITE, transforms, p -> Gpu.bind(p, "InSampler", texture.getColorTextureView()));
+        } else {
+            Gpu.draw(pass, AuroraPipelines.SKY_AURORA_COMPOSITE, transforms, p -> Gpu.bind(p, "InSampler", texture.getColorTextureView()));
+        }
     }
 
     /** Oxygen green at the hem, turning teal and violet with altitude. */

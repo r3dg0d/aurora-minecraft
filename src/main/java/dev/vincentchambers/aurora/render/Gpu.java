@@ -32,6 +32,10 @@ final class Gpu {
     private Gpu() {
     }
 
+    static RenderTarget screen() {
+        return net.minecraft.client.Minecraft.getInstance().gameRenderer.mainRenderTarget();
+    }
+
     static TextureTarget target(String name, int w, int h) {
         //#if MC >= 26.3
         return new TextureTarget("aurora " + name, Math.max(1, w), Math.max(1, h), GpuFormat.RGBA8_UNORM, null);
@@ -45,8 +49,9 @@ final class Gpu {
     }
 
     /** Runs a full-screen pipeline into {@code destination}. The four floats reach the shader as ColorModulator. */
-    static void fullscreen(String label, RenderPipeline pipeline, RenderTarget destination, Vector4f parameters, Vector3f offset, Matrix4f palette, Consumer<RenderPass> inputs) {
-        var transforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(), parameters, offset, palette);
+    static void fullscreen(String label, RenderPipeline pipeline, RenderTarget destination, Matrix4f view, Vector4f parameters, Vector3f offset, Matrix4f palette,
+        Consumer<RenderPass> inputs) {
+        var transforms = RenderSystem.getDynamicUniforms().writeTransform(view, parameters, offset, palette);
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
             //#if MC >= 26.4
             .createRenderPass(() -> label, RenderPassLayouts.COLOR_ONLY, destination.getColorTextureView())) {
@@ -58,7 +63,7 @@ final class Gpu {
     }
 
     static void fullscreen(String label, RenderPipeline pipeline, RenderTarget destination, Vector4f parameters, Consumer<RenderPass> inputs) {
-        fullscreen(label, pipeline, destination, parameters, new Vector3f(), new Matrix4f(), inputs);
+        fullscreen(label, pipeline, destination, new Matrix4f(), parameters, new Vector3f(), new Matrix4f(), inputs);
     }
 
     static void draw(RenderPass pass, RenderPipeline pipeline, GpuBufferSlice transforms, Consumer<RenderPass> inputs) {
@@ -78,13 +83,12 @@ final class Gpu {
     }
 
     /** Draws over the world colour with its depth attached. Only needed before 26.4, where the sky had no shared pass. */
-    static void worldPass(String label, RenderPipeline pipeline, GpuBufferSlice transforms) {
+    static void worldPass(String label, RenderPipeline pipeline, GpuBufferSlice transforms, Consumer<RenderPass> inputs) {
         //#if MC < 26.4
-        //$$ RenderTarget world = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        //$$ RenderTarget world = screen();
         //$$ try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
         //$$     .createRenderPass(() -> label, world.getColorTextureView(), NO_CLEAR, world.getDepthTextureView(), java.util.OptionalDouble.empty())) {
-        //$$     draw(pass, pipeline, transforms, p -> {
-        //$$     });
+        //$$     draw(pass, pipeline, transforms, inputs);
         //$$ }
         //#endif
     }

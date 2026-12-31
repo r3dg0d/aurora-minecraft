@@ -1,11 +1,7 @@
 package dev.vincentchambers.auroradev;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.vincentchambers.aurora.Aurora;
-import dev.vincentchambers.aurora.config.AuroraConfig;
-import dev.vincentchambers.aurora.settings.SettingsScreen;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -69,7 +65,7 @@ public final class Driver {
                 text.lines().map(String::strip).filter(l -> !l.isEmpty()).forEach(QUEUE::add);
             }
         } catch (IOException e) {
-            Aurora.LOGGER.warn("driver", e);
+            e.printStackTrace();
         }
     }
 
@@ -77,7 +73,7 @@ public final class Driver {
         try {
             Files.writeString(OUT, s + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
-            Aurora.LOGGER.warn("driver", e);
+            e.printStackTrace();
         }
     }
 
@@ -133,8 +129,8 @@ public final class Driver {
                 });
             }
             case "title" -> mc.gui.setScreen(new TitleScreen());
-            case "settings" -> mc.gui.setScreen(new SettingsScreen(mc.gui.screen()));
-            case "hudedit" -> mc.gui.setScreen(new dev.vincentchambers.aurora.hud.HudEditorScreen(null));
+            case "settings" -> Skin.settings(mc);
+            case "hudedit" -> Skin.hudEditor(mc);
             case "drag" -> {
                 move(mc, Double.parseDouble(a[1]), Double.parseDouble(a[2]));
                 Input.button(mc, InputConstants.MOUSE_BUTTON_LEFT, 1);
@@ -154,14 +150,8 @@ public final class Driver {
                     say(c instanceof AbstractWidget w ? w.getClass().getSimpleName() + " '" + w.getMessage().getString() + "' " + w.getX() + "," + w.getY() + " " + w.getWidth() + "x" + w.getHeight() : c.toString());
                 }
             }
-            case "cfg" -> {
-                String[] path = a[1].split("\\.");
-                Object section = AuroraConfig.class.getField(path[0]).get(AuroraConfig.get());
-                Field f = section.getClass().getField(path[1]);
-                f.set(section, f.getType() == boolean.class ? (Object) Boolean.valueOf(a[2]) : f.getType() == float.class ? (Object) Float.valueOf(a[2])
-                    : f.getType() == int.class ? (Object) Integer.valueOf(a[2]) : a.length > 2 ? a[2] : "");
-                Aurora.applyConfig();
-            }
+            case "cfg" -> Skin.set(a[1], a.length > 2 ? a[2] : "");
+            case "preset" -> Skin.preset(a[1]);
             case "fpscap" -> mc.options.framerateLimit().set(Integer.parseInt(a[1]));
             case "reload" -> mc.reloadResourcePacks();
             case "bench" -> {

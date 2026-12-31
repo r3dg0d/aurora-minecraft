@@ -14,9 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(SkyRenderer.class)
 abstract class SkyRendererMixin {
     //#if MC >= 26.4
+    @Inject(method = "prepare", at = @At("HEAD")) // it returns early when nothing changed
+    private void aurora$prepare(SkyRenderState state, CallbackInfo ci) {
+        SkyAurora.prepare(state, Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState);
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void aurora$borealis(SkyRenderState state, RenderPass pass, Vector4f fog, CallbackInfo ci) {
-        SkyAurora.render(state, pass, Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState);
+        SkyAurora.composite(pass);
     }
     //#else
     //#if MC >= 26.3
@@ -26,7 +31,8 @@ abstract class SkyRendererMixin {
     //#endif
     //$$ private void aurora$borealis(CallbackInfo ci) {
     //$$     var state = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState;
-    //$$     SkyAurora.render(state.skyRenderState, null, state.cameraRenderState);
+    //$$     SkyAurora.prepare(state.skyRenderState, state.cameraRenderState);
+    //$$     SkyAurora.composite(null);
     //$$ }
     //#endif
 }
