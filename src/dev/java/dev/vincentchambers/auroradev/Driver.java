@@ -206,10 +206,25 @@ public final class Driver {
     }
 
     private static AbstractWidget find(Screen screen, String text) {
-        for (GuiEventListener c : screen.children()) {
+        return find((net.minecraft.client.gui.components.events.ContainerEventHandler) screen, text, true);
+    }
+
+    private static AbstractWidget find(net.minecraft.client.gui.components.events.ContainerEventHandler parent, String text, boolean top) {
+        for (GuiEventListener c : parent.children()) {
             if (c instanceof AbstractWidget w && w.getMessage().getString().toLowerCase(Locale.ROOT).contains(text.toLowerCase(Locale.ROOT))) {
                 return w;
             }
+        }
+        for (GuiEventListener c : parent.children()) {
+            if (c instanceof net.minecraft.client.gui.components.events.ContainerEventHandler nested) {
+                AbstractWidget w = find(nested, text, false);
+                if (w != null) {
+                    return w;
+                }
+            }
+        }
+        if (!top) {
+            return null;
         }
         throw new IllegalArgumentException("no widget called " + text);
     }

@@ -63,6 +63,12 @@ public final class ContainerSkin {
             || path.endsWith("tab_header_background.png")) {
             return true; // replaced by the sheet behind the whole menu
         }
+        if (path.endsWith("menu_background.png") && h <= 30 && w <= 200) {
+            return true; // the square plate behind a selected tab
+        }
+        if (path.equals("textures/gui/advancements/window.png") || path.startsWith("textures/gui/advancements/backgrounds/")) {
+            return true; // AdvancementsScreenMixin draws the glass
+        }
         if (!AuroraConfig.get().inventory.custom) {
             return false;
         }
@@ -101,6 +107,11 @@ public final class ContainerSkin {
     private static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         skinned = true;
         Draw.panel(g, x - 2, y - 2, w + 4, h + 4, 13);
+    }
+
+    /** Glass for a fixed-size window that is not a container. */
+    public static void window(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        panel(g, x, y, w, h);
     }
 
     static void arrow(GuiGraphicsExtractor g, float x, float cy, float w, int color) {

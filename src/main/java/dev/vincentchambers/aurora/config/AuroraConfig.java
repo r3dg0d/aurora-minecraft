@@ -122,7 +122,7 @@ public final class AuroraConfig {
         public float bloom = 0.35F;
         public float contrast = 0.25F;
         public float vibrance = 0.20F;
-        public float vignette = 0.10F;
+        public float vignette = 0.0F;
     }
 
     public static final class Sound {

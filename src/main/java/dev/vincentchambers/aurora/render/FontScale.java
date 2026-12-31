@@ -11,6 +11,9 @@ public final class FontScale {
         void aurora$track(float size, float shiftX, float shiftY);
 
         void aurora$rescale(float oversample);
+
+        /** Whether this is one of AURORA's own fonts. */
+        boolean aurora$tracked();
     }
 
     private static final Set<Scalable> PROVIDERS = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));

@@ -41,6 +41,11 @@ abstract class TrueTypeGlyphProviderMixin implements FontScale.Scalable {
     }
 
     @Override
+    public boolean aurora$tracked() {
+        return this.aurora$size > 0.0F;
+    }
+
+    @Override
     public void aurora$rescale(float scale) {
         FT_Face f = this.face;
         if (f == null || scale == this.oversample) {

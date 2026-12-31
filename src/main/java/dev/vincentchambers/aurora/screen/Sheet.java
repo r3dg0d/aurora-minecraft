@@ -26,6 +26,14 @@ public final class Sheet {
         for (GuiEventListener child : children) {
             if (child instanceof MenuTabBar bar) {
                 tabs = Math.max(tabs, bar.getRectangle().bottom());
+                int tabLeft = width, tabRight = 0;
+                for (GuiEventListener tab : bar.children()) {
+                    tabLeft = Math.min(tabLeft, tab.getRectangle().left());
+                    tabRight = Math.max(tabRight, tab.getRectangle().right());
+                }
+                if (tabRight > tabLeft) {
+                    Draw.panel(g, tabLeft - 3, 1, tabRight - tabLeft + 6, bar.getRectangle().bottom() - 2, 9);
+                }
                 continue;
             }
             if (!(child instanceof AbstractWidget w) || !w.isVisible() || w.getWidth() <= 0) {

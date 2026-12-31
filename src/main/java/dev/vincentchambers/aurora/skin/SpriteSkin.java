@@ -19,7 +19,7 @@ public final class SpriteSkin {
     private static final Map<String, String> GLYPHS = Map.ofEntries(
         Map.entry("icon/language", Icons.LANGUAGE), Map.entry("icon/accessibility", Icons.ACCESSIBILITY), Map.entry("icon/search", Icons.SEARCH),
         Map.entry("icon/info", Icons.INFO), Map.entry("icon/checkmark", Icons.CHECK), Map.entry("pause_menu/bug", Icons.WARNING),
-        Map.entry("pause_menu/feedback", Icons.EDIT), Map.entry("pause_menu/other_players", Icons.GROUP), Map.entry("friends/friends", Icons.GROUP),
+        Map.entry("pause_menu/feedback", Icons.EDIT), Map.entry("pause_menu/other_players", Icons.GROUP), Map.entry("friends/friends", Icons.PERSON),
         Map.entry("widget/page_forward", Icons.CHEVRON_RIGHT), Map.entry("widget/page_backward", Icons.BACK),
         Map.entry("recipe_book/page_forward", Icons.CHEVRON_RIGHT), Map.entry("recipe_book/page_backward", Icons.BACK),
         Map.entry("widget/cross_button", Icons.CLOSE), Map.entry("transferable_list/select", Icons.CHEVRON_RIGHT),
@@ -60,6 +60,7 @@ public final class SpriteSkin {
             case "tooltip" -> tooltip(g, path, x, y, w, h, alpha);
             case "container" -> container(g, base.substring(10), hot, x, y, w, h, alpha);
             case "recipe_book" -> recipeBook(g, base.substring(12), hot, x, y, w, h, alpha);
+            case "advancements" -> advancement(g, path.substring(13), x, y, w, h);
             case "boss_bar" -> bossBar(g, path.substring(9), x, y, w, h);
             case "toast" -> toast(g, path, x, y, w, h);
             case "popup", "social_interactions" -> panel(g, path, x, y, w, h);
@@ -198,6 +199,33 @@ public final class SpriteSkin {
             case "tab_selected" -> Draw.glass(g, x, y + 1, w - 2, h - 2, 7, t.primary(), 0.55F);
             default -> {
                 return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean advancement(GuiGraphicsExtractor g, String name, int x, int y, int w, int h) {
+        Theme t = Draw.theme();
+        boolean done = name.endsWith("_obtained");
+        if (name.startsWith("tab_")) {
+            boolean selected = name.endsWith("_selected");
+            Draw.glass(g, x + 2, y + 2, w - 4, h - 4, 7, selected ? t.primary() : t.base(), selected ? 0.55F : t.glassPanel());
+            return true;
+        }
+        switch (name) {
+            case "title_box" -> Draw.popup(g, x, y, w, h, 7);
+            case "box_obtained", "box_unobtained" -> Draw.fill(g, x, y + 1, w, h - 2, 7, done ? t.primaryContainer() : t.surfaceHighest());
+            default -> {
+                if (!name.contains("_frame_")) {
+                    return false;
+                }
+                // Task, goal and challenge keep distinct outlines: rounded square, circle, and a ringed circle.
+                float r = name.startsWith("task") ? 7 : 12;
+                Draw.fill(g, x + 1, y + 1, w - 2, h - 2, r, done ? t.primary() : t.surfaceHighest());
+                Draw.stroke(g, x + 1, y + 1, w - 2, h - 2, r, 1.0F, done ? t.accentText() : t.outline());
+                if (name.startsWith("challenge")) {
+                    Draw.stroke(g, x - 1, y - 1, w + 2, h + 2, 14, 1.0F, t.tertiary());
+                }
             }
         }
         return true;
