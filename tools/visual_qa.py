@@ -10,6 +10,7 @@ Looks: vanilla, ui, and shader profiles in lower case (performance, balanced, hi
 Runs off-screen in run-qa-LOOK with a world made from a fixed seed. No other world or game folder is touched.
 Different looks may run at the same time. Pictures land in build/qa/LOOK.
 """
+import fcntl
 import os
 import pathlib
 import re
@@ -28,7 +29,7 @@ DAY, EVENING, NIGHT = 5000, 12300, 17500
 # name: dimension, x, z, yaw, pitch, time, weather, height above the ground (None: exact y from the fifth element of `extra`), commands
 SCENES = {
     "forest": ("overworld", -206, 240, 150, 6, DAY, "clear", 3, []),
-    "snowy_mountains": ("overworld", -1984, 1920, 20, 0, DAY, "clear", 8, []),
+    "snowy_mountains": ("overworld", 1560, 2240, 200, 6, DAY, "clear", 10, []),
     "desert": ("overworld", 110, 140, 35, 8, EVENING, "clear", 4, []),
     "plains_rain": ("overworld", -480, 480, 200, 14, DAY, "rain", 2, []),
     "ocean": ("overworld", 0, 0, 100, 10, EVENING, "clear", 3, []),
@@ -69,12 +70,19 @@ def play(look, commands, mods, limit):
         (run / name).unlink(missing_ok=True)
     (run / "driver.in").write_text("\n".join(commands) + "\nquit\n")
     log = run / "qa.log"
+    turn = (ROOT / "build/.qa-lock").open("w")
+    fcntl.flock(turn, fcntl.LOCK_EX)   # Gradle writes shared build files until the game itself starts
     with log.open("w") as out:
         game = subprocess.Popen([gradle(), "runClient", f"-PrunDir={run.name}", f"-PwithMods={mods}", "--project-cache-dir", str(run / ".gradle"), "--console=plain",
                                  "--args=--graphicsBackend opengl --width 1920 --height 1080"], cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT)
+        while game.poll() is None and ":runClient" not in log.read_text():
+            time.sleep(0.2)
+        turn.close()
         try:
             game.wait(limit)
         except subprocess.TimeoutExpired:
+            (run / "driver.in").write_text("quit\n")
+            time.sleep(5)
             game.terminate()
             sys.exit(f"{look}: not finished after {limit} s, see {log.relative_to(ROOT)}")
     return log.read_text()
@@ -110,11 +118,11 @@ def visit(name, settle, shot=True):
     if exact:
         out += [f"cmd execute in {dim} run tp @s {x} {up[2:]} {z} {yaw} {pitch}"]
     else:   # the ground's height is known only once the area is loaded
-        out += [f"cmd execute in {dim} run tp @s {x} 150 {z} {yaw} {pitch}", f"wait {settle // 2}",
+        out += [f"cmd execute in {dim} run tp @s {x} 150 {z} {yaw} {pitch}", f"wait {settle // 5 * 2}",
                 f"cmd execute in {dim} positioned {x} 0 {z} positioned over motion_blocking run tp @s ~ ~{up} ~ {yaw} {pitch}"]
-    out += [f"wait {settle // 2}"]
+    out += [f"wait {settle // 5 * 2}"]
     out += [f"cmd execute at @s run {c}" for c in extra] if not shot else []
-    out += [f"look {yaw} {pitch}", f"wait {settle - settle // 2}"]
+    out += [f"look {yaw} {pitch}", f"wait {settle // 5}"]
     return out + ([f"shot {name}", "wait 250"] if shot else [])
 
 
@@ -138,11 +146,11 @@ def shoot(look, names):
         (run / "config/iris.properties").write_text("enableShaders=false\n")
     names = names or list(SCENES)
     commands = ["wait 6000", f"cfg general.enabled {str(look != 'vanilla').lower()}", f"cfg world.auroras {'cinematic' if look != 'vanilla' else 'off'}",
-                f"load {WORLD}", "waitworld", "wait 2500", "cmd gamemode spectator", *rules(), "key f1"]
+                f"load {WORLD}", "waitworld", "wait 2500", "cmd gamemode spectator", *rules(), "wait 1000", "key f1", "wait 300"]
     for name in names:
         commands += visit(name, 4000)
     begun = time.time()
-    log = play(look, commands, "sodium,iris", 60 + 6 * len(names))
+    log = play(look, commands, "sodium,iris", 90 + 9 * len(names))
     target = OUT / look
     target.mkdir(parents=True, exist_ok=True)
     made = [p for p in (run / "screenshots").glob("*.png")]

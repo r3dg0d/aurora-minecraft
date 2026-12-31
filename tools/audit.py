@@ -11,7 +11,7 @@ RULES = {
     'private address': rb'\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b',
 }
 ALLOWED_MAIL = {b'noreply@anthropic.com'}
-BINARY_OK = re.compile(r'(assets/aurora/(font/aurora_\w+\.ttf|icon\.png|sounds/\w+\.ogg)|docs/images/[\w-]+\.(png|webp|gif|jpg)|gradle/wrapper/gradle-wrapper\.jar|\.class|\.jar)$')
+BINARY_OK = re.compile(r'(assets/aurora/(font/aurora_\w+\.ttf|icon\.png|textures/particle/\w+\.png|sounds/\w+\.ogg)|docs/images/[\w-]+\.(png|webp|gif|jpg)|gradle/wrapper/gradle-wrapper\.jar|\.class|\.jar)$')
 MOJANG = re.compile(r'(^|/)(net/minecraft/|com/mojang/|assets/minecraft/(textures|models|sounds|blockstates|shaders)/)')
 found = []
 def scan(where, name, data):
