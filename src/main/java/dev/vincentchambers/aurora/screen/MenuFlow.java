@@ -60,7 +60,7 @@ public final class MenuFlow {
             }
         }
         for (AbstractWidget w : widgets) {
-            if (w.getWidth() <= 30) {
+            if (icons.contains(w)) {
                 if (!iconsLast && !iconsPlaced) {
                     cursor = flushHalves(halves, x, cursor, width);
                     cursor = placeIcons(icons, x, cursor, width);

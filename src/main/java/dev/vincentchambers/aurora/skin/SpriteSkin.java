@@ -2,6 +2,7 @@ package dev.vincentchambers.aurora.skin;
 
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.core.Colors;
+import dev.vincentchambers.aurora.hud.HudRenderer;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.theme.Theme;
 import dev.vincentchambers.aurora.ui.Icons;
@@ -94,7 +95,6 @@ public final class SpriteSkin {
             case "tab" -> Draw.fill(g, x + 1, y + 2, w - 2, h - 4, 6, Widgets.veil(0.09F * HoverCache.value("tab", x, y, hot)));
             case "tab_selected" -> {
                 Draw.fill(g, x + 1, y + 2, w - 2, h - 4, 6, Widgets.veil(0.12F));
-                Draw.fill(g, x + w * 0.5F - 8, y + h - 4.5F, 16, 1.5F, 0.75F, t.accentText());
             }
             case "locked_button", "unlocked_button", "locked_button_disabled", "unlocked_button_disabled" -> {
                 Widgets.button(g, x, y, w, h, ButtonStyle.Kind.STANDARD, !name.endsWith("disabled"), HoverCache.value(name, x, y, hot), 0, false, alpha);
@@ -258,6 +258,23 @@ public final class SpriteSkin {
             Draw.glass(g, x, y, w, h, 7, path.endsWith("ambient") ? Draw.theme().primary() : Draw.theme().base(), path.endsWith("ambient") ? 0.35F : Draw.theme().glassPopup());
             return true;
         }
-        return false;
+        if (w != 182 || !HudRenderer.active()) {
+            return false;
+        }
+        Theme t = Draw.theme();
+        float by = y + 1.0F, bh = 3.0F;
+        switch (path) {
+            case "hud/experience_bar_background", "hud/locator_bar_background", "hud/jump_bar_background" -> {
+                Draw.shadow(g, x, by, w, bh, 1.5F, 3, 0.3F);
+                Draw.fill(g, x, by, w, bh, 1.5F, Colors.alpha(t.base(), 0.55F));
+            }
+            case "hud/experience_bar_progress" -> Draw.gradientH(g, x, by, w, bh, 1.5F, Colors.mix(t.success(), t.primary(), 0.35F), t.success());
+            case "hud/jump_bar_progress" -> Draw.gradientH(g, x, by, w, bh, 1.5F, t.primary(), t.accentText());
+            case "hud/jump_bar_cooldown" -> Draw.fill(g, x, by, w, bh, 1.5F, Colors.alpha(t.error(), 0.6F));
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 }

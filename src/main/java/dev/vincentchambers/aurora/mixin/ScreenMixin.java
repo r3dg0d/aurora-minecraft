@@ -2,11 +2,17 @@ package dev.vincentchambers.aurora.mixin;
 
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.render.MenuSky;
+import dev.vincentchambers.aurora.screen.OwnSurface;
+import dev.vincentchambers.aurora.screen.Sheet;
 import dev.vincentchambers.aurora.screen.Transitions;
 import dev.vincentchambers.aurora.skin.ContainerSkin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -23,6 +29,15 @@ abstract class ScreenMixin {
     @Inject(method = "extractBackground", at = @At("HEAD"))
     private void aurora$beginBackground(GuiGraphicsExtractor g, CallbackInfo ci) {
         ContainerSkin.begin((Object) this instanceof ContainerSkin.SkinnedScreen s ? s : null);
+    }
+
+    @Inject(method = "extractBackground", at = @At("TAIL"))
+    private void aurora$sheet(GuiGraphicsExtractor g, CallbackInfo ci) {
+        Screen self = (Screen) (Object) this;
+        if (Aurora.enabled() && !(self instanceof ContainerSkin.SkinnedScreen) && !(self instanceof OwnSurface) && !(self instanceof AbstractContainerScreen<?>)
+            && !(self instanceof ChatScreen) && !(self instanceof TitleScreen) && !(self instanceof PauseScreen)) {
+            Sheet.draw(g, self.children(), self.width, self.height);
+        }
     }
 
     @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)

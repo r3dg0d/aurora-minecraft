@@ -74,7 +74,7 @@ public final class Widgets {
                 Draw.fill(g, x, y, fw, h, r, right, right, r, Colors.alpha(active ? t.primary() : t.textDisabled(), 0.42F + 0.14F * hover));
             }
             float grow = 1.0F * hover;
-            Draw.fill(g, edge - 1.25F, y + 3.0F - grow, 2.5F, h - 6.0F + 2 * grow, 1.25F, active ? t.text() : t.textDisabled());
+            Draw.fill(g, edge - 1.25F, y + 3.0F - grow, 2.5F, h - 6.0F + 2 * grow, 1.25F, active ? Colors.alpha(t.text(), 0.45F + 0.55F * hover) : t.textDisabled());
             if (focused) {
                 Draw.stroke(g, x - 1.0F, y - 1.0F, w + 2.0F, h + 2.0F, r + 1.0F, 1.0F, t.accentText());
             }

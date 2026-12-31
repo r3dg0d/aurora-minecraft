@@ -55,10 +55,17 @@ public final class ContainerSkin {
     }
 
     public static boolean blit(GuiGraphicsExtractor g, Identifier id, int x, int y, float u, float v, int w, int h) {
-        if (!Aurora.enabled() || !AuroraConfig.get().inventory.custom || !"minecraft".equals(id.getNamespace())) {
+        if (!Aurora.enabled() || !"minecraft".equals(id.getNamespace())) {
             return false;
         }
         String path = id.getPath();
+        if (path.endsWith("menu_list_background.png") || path.endsWith("header_separator.png") || path.endsWith("footer_separator.png")
+            || path.endsWith("tab_header_background.png")) {
+            return true; // replaced by the sheet behind the whole menu
+        }
+        if (!AuroraConfig.get().inventory.custom) {
+            return false;
+        }
         if (path.equals("textures/gui/recipe_book.png")) {
             Draw.panel(g, x, y, w, h, 12);
             Widgets.field(g, x + 23, y + 11, 84, 16, 0, true);

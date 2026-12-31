@@ -4,6 +4,7 @@ import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Tween;
 import dev.vincentchambers.aurora.render.Draw;
+import dev.vincentchambers.aurora.screen.OwnSurface;
 import dev.vincentchambers.aurora.skin.ButtonStyle;
 import dev.vincentchambers.aurora.skin.Widgets;
 import dev.vincentchambers.aurora.theme.Theme;
@@ -22,7 +23,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /** Two-pane settings: categories left, live-applied rows right. Search looks through every category. */
-public final class SettingsScreen extends Screen {
+public final class SettingsScreen extends Screen implements OwnSurface {
     private static final int NAV = 118;
     private static int category;
 

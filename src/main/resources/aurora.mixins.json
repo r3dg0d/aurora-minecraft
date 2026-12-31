@@ -7,7 +7,7 @@
     "AbstractContainerScreenMixin",
     "AbstractSliderButtonMixin",
     "ChatComponentMixin",
-    "ChatScreenMixin",
+    "ChatScreenMixin", "CommandSuggestionsMixin", "SuggestionsListMixin", "ContextualBarMixin", "ToastInstanceMixin", "ToastTextMixin",
     "GuiGraphicsMixin",
     "GuiItemRenderStateMixin",
     "GuiMixin",

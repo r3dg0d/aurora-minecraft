@@ -19,6 +19,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -58,7 +59,12 @@ abstract class ChatComponentMixin {
     @Unique
     private final Tween aurora$shift = new Tween(0.0F);
     @Unique
-    private boolean aurora$foreground;
+    private final Tween aurora$height = new Tween(0.0F);
+    @Unique
+    private static boolean aurora$foreground;
+    /** Set only while drawing; hit-testing passes run the same code without a surface. */
+    @Unique
+    private static @Nullable GuiGraphicsExtractor aurora$canvas;
 
     @Unique
     private static boolean aurora$on() {
@@ -116,25 +122,33 @@ abstract class ChatComponentMixin {
             original.call(g, font, ticks, mode, insertions);
             return;
         }
-        this.aurora$foreground = mode != ChatComponent.DisplayMode.BACKGROUND;
+        aurora$foreground = mode != ChatComponent.DisplayMode.BACKGROUND;
         float scale = (float) this.getScale();
         float open = ChatStage.open();
         int bottom = g.guiHeight() - 40;
         float width = this.getWidth() + 12.0F * scale;
-        float page = this.getLinesPerPage() * this.getLineHeight() * scale;
-        if (this.aurora$foreground) {
+        float full = this.getLinesPerPage() * this.getLineHeight() * scale;
+        // The panel is as tall as its content, easing as lines arrive, up to one page.
+        float content = Math.min(full, Math.max(3, this.trimmedMessages.size()) * this.getLineHeight() * scale);
+        float page = this.aurora$height.to(content, 180.0F, Easing.EMPHASIZED_DECEL).value();
+        if (aurora$foreground) {
             float h = page + 10.0F;
             float grow = Motion.spatial() ? 0.86F + 0.14F * open : 1.0F;
             Draw.withAlpha(open, () -> Draw.panel(g, 4.0F, bottom + 5.0F - h * grow, width + 6.0F, h * grow, 10));
         }
-        int top = (int) Math.floor(bottom - page - 1.0F);
+        int top = (int) Math.floor(bottom - full - 1.0F);
         g.enableScissor(0, top, (int) Math.ceil(width) + 14, bottom + (int) Math.ceil(10 * scale));
         g.pose().pushMatrix();
         g.pose().translate(5.0F, 0.0F);
-        original.call(g, font, ticks, mode, insertions);
+        aurora$canvas = g;
+        try {
+            original.call(g, font, ticks, mode, insertions);
+        } finally {
+            aurora$canvas = null;
+        }
         g.pose().popMatrix();
         g.disableScissor();
-        this.aurora$foreground = false;
+        aurora$foreground = false;
     }
 
     @WrapOperation(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V",
@@ -146,17 +160,29 @@ abstract class ChatComponentMixin {
     }
 
     /** Per-line black boxes: gone on the glass panel, soft in the world. */
-    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"), require = 1)
-    private void aurora$lineFill(ChatComponent.ChatGraphicsAccess access, int x0, int y0, int x1, int y1, int color, Operation<Void> original) {
+    @WrapOperation(method = "lambda$extractRenderState$1", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"), require = 1)
+    private static void aurora$lineFill(ChatComponent.ChatGraphicsAccess access, int x0, int y0, int x1, int y1, int color, Operation<Void> original) {
         if (!aurora$on()) {
             original.call(access, x0, y0, x1, y1, color);
-        } else if (this.aurora$foreground) {
+        } else if (aurora$foreground) {
             if (x1 - x0 <= 3) { // scrollbar
                 original.call(access, x0, y0, x1, y1, Colors.alpha(Draw.theme().text(), 0.35F));
             }
         } else {
-            original.call(access, x0, y0, x1, y1, Colors.alpha(Draw.theme().base(), (color >>> 24) / 255.0F * 0.85F));
+            float a = (color >>> 24) / 255.0F;
+            GuiGraphicsExtractor g = aurora$canvas;
+            if (g != null) {
+                Draw.gradientH(g, x0, y0, x1 - x0, y1 - y0, 0, Colors.alpha(Draw.theme().base(), a * 1.1F), Colors.alpha(Draw.theme().base(), a * 0.3F));
+            } else {
+                original.call(access, x0, y0, x1, y1, color);
+            }
         }
+    }
+
+    @WrapOperation(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"))
+    private void aurora$extraFill(ChatComponent.ChatGraphicsAccess access, int x0, int y0, int x1, int y1, int color, Operation<Void> original) {
+        aurora$lineFill(access, x0, y0, x1, y1, color, original);
     }
 
     @Inject(method = "resetChatScroll", at = @At("HEAD"))
