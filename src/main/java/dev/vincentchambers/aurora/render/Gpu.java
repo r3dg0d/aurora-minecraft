@@ -48,6 +48,36 @@ final class Gpu {
         //#endif
     }
 
+    /** Same size and formats as {@code like}, including a depth buffer that can be copied from it. */
+    static TextureTarget targetWithDepth(String name, RenderTarget like) {
+        //#if MC >= 26.3
+        return new TextureTarget("aurora " + name, like.width, like.height, GpuFormat.RGBA8_UNORM, like.getDepthTexture().getFormat());
+        //#else
+        //#if MC >= 26.2
+        //$$ return new TextureTarget("aurora " + name, like.width, like.height, true, GpuFormat.RGBA8_UNORM);
+        //#else
+        //$$ return new TextureTarget("aurora " + name, like.width, like.height, true);
+        //#endif
+        //#endif
+    }
+
+    /** Whether clip space depth runs from 0 to 1 rather than from -1 to 1. */
+    static boolean zeroToOne() {
+        //#if MC >= 26.2
+        return RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
+        //#else
+        //$$ return RenderSystem.getDevice().isZZeroToOne();
+        //#endif
+    }
+
+    static int maxTexture() {
+        //#if MC >= 26.2
+        return RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize();
+        //#else
+        //$$ return RenderSystem.getDevice().getMaxTextureSize();
+        //#endif
+    }
+
     /** Runs a full-screen pipeline into {@code destination}. The four floats reach the shader as ColorModulator. */
     static void fullscreen(String label, RenderPipeline pipeline, RenderTarget destination, Matrix4f view, Vector4f parameters, Vector3f offset, Matrix4f palette,
         Consumer<RenderPass> inputs) {
@@ -105,11 +135,19 @@ final class Gpu {
 
     /** Binds a texture with smooth filtering. */
     static void bind(RenderPass pass, String name, GpuTextureView texture) {
-        var linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        bind(pass, name, texture, FilterMode.LINEAR);
+    }
+
+    static void bindSharp(RenderPass pass, String name, GpuTextureView texture) {
+        bind(pass, name, texture, FilterMode.NEAREST);
+    }
+
+    private static void bind(RenderPass pass, String name, GpuTextureView texture, FilterMode filter) {
+        var sampler = RenderSystem.getSamplerCache().getClampToEdge(filter);
         //#if MC >= 26.3
-        pass.setUniform(name, texture, linear);
+        pass.setUniform(name, texture, sampler);
         //#else
-        //$$ pass.bindTexture(name, texture, linear);
+        //$$ pass.bindTexture(name, texture, sampler);
         //#endif
     }
 }

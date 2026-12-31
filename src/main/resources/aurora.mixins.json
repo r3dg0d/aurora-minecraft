@@ -16,7 +16,7 @@
     "HudMixin",
     "LoadingOverlayMixin",
     "MinecraftMixin", "MouseHandlerMixin",
-    "PauseScreenMixin", "PlayerTabOverlayMixin",
+    "PauseScreenMixin", "PhotoCameraMixin", "PhotoLevelMixin", "PhotoScreenshotMixin", "PlayerTabOverlayMixin",
     "ScreenMixin",
     "SkyRendererMixin", "SlotWidgetMixin",
     "TitleScreenMixin",

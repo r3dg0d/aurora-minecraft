@@ -37,6 +37,11 @@ final class Input {
     }
 
     static void key(Minecraft mc, String name) throws ReflectiveOperationException {
+        hold(mc, name, true);
+        hold(mc, name, false);
+    }
+
+    static void hold(Minecraft mc, String name, boolean down) throws ReflectiveOperationException {
         int key = InputConstants.class.getField("KEY_" + name.toUpperCase(Locale.ROOT)).getInt(null);
         long window = mc.getWindow().handle();
         //#if MC >= 26.3
@@ -45,12 +50,10 @@ final class Input {
         //#else
         //$$ KeyEvent e = new KeyEvent(key, 0, 0);
         //#endif
-        mc.keyboardHandler.keyPress(window, 1, e);
-        mc.keyboardHandler.keyPress(window, 0, e);
+        mc.keyboardHandler.keyPress(window, down ? 1 : 0, e);
         //#else
         //$$ KeyEvent e = new KeyEvent(key, 0, 0);
-        //$$ call(mc.keyboardHandler, "keyPress", window, 1, e);
-        //$$ call(mc.keyboardHandler, "keyPress", window, 0, e);
+        //$$ call(mc.keyboardHandler, "keyPress", window, down ? 1 : 0, e);
         //#endif
     }
 
