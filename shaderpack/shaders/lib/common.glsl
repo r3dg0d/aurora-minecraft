@@ -84,12 +84,13 @@ vec3 screenFromView(vec3 view) {
 }
 
 
-// Where a point, relative to the camera, was on the last frame's screen. z is its distance from the last camera.
+// Where a point, relative to the camera, was on the last frame's screen. This frame's sub-pixel offset is added back,
+// so that a still picture maps exactly onto itself. z is its distance from the last camera.
 vec3 previousScreen(vec3 player, bool sky) {
     vec3 p = sky ? player : player + cameraPosition - previousCameraPosition;
     vec4 v = gbufferPreviousModelView * vec4(p, sky ? 0.0 : 1.0);
     vec4 c = gbufferPreviousProjection * vec4(v.xyz, 1.0);
-    return vec3(c.xy / c.w * 0.5 + 0.5, length(v.xyz));
+    return vec3((c.xy / c.w + taaOffset()) * 0.5 + 0.5, length(v.xyz));
 }
 
 vec2 octWrap(vec2 v) { return (1.0 - abs(v.yx)) * vec2(v.x >= 0.0 ? 1.0 : -1.0, v.y >= 0.0 ? 1.0 : -1.0); }

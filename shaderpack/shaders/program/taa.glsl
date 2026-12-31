@@ -56,12 +56,12 @@ void main() {
         was += uv - quv;
         if (all(greaterThan(was, vec2(0.0))) && all(lessThan(was, vec2(1.0)))) {
             vec3 old = toYcc(sharpHistory(was));
+            float speed = length((was - uv) * vec2(viewWidth, viewHeight)), wide = mix(2.6, 1.30, clamp(speed * 2.0, 0.0, 1.0));
             // Clip towards the mean rather than clamping per channel, so rejected history keeps its hue.
-            vec3 a = max(lo, mean - dev * 1.35), b = min(hi, mean + dev * 1.35), m = (a + b) * 0.5, e = (b - a) * 0.5 + 1e-4, o = old - m, u = abs(o / e);
+            vec3 a = max(lo, mean - dev * wide), b = min(hi, mean + dev * wide), m = (a + b) * 0.5, e = (b - a) * 0.5 + 1e-4, o = old - m, u = abs(o / e);
             float far_ = max(u.x, max(u.y, u.z));
             old = toRgb(far_ > 1.0 ? m + o / far_ : old);
-            float speed = length((was - uv) * vec2(viewWidth, viewHeight));
-            result = mix(now, old, mix(0.94, 0.86, clamp(speed * 0.05, 0.0, 1.0)));
+            result = mix(now, old, mix(0.955, 0.86, clamp(speed * 0.05, 0.0, 1.0)));
         }
     } else {
         vec3 old = toYcc(texture(colortex6, uv).rgb);
