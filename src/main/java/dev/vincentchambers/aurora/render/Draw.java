@@ -144,8 +144,9 @@ public final class Draw {
             BlurEngine.request();
             int r = corner(radius(radius));
             int c = Colors.alpha(tint, tintOpacity);
+            int end = tint == theme().base() ? Colors.alpha(theme().baseEnd(), tintOpacity) : c;
             float param = (cfg.highlight ? 100.0F : 0.0F) + cfg.grain * 0.98F;
-            submitRaw(g, AuroraPipelines.GLASS, ShapeRenderState.GLASS, groupAlpha, param, x, y, w, h, 0.5F, r | r << 8, r | r << 8, c, c, c, c);
+            submitRaw(g, AuroraPipelines.GLASS, ShapeRenderState.GLASS, groupAlpha, param, x, y, w, h, 0.5F, r | r << 8, r | r << 8, c, c, end, end);
         }
     }
 

@@ -41,5 +41,6 @@ final class Skin {
     }
 
     static void themeEditor(Minecraft mc) {
+        mc.gui.setScreen(new dev.vincentchambers.aurora.theme.editor.ThemeEditorScreen(mc.gui.screen()));
     }
 }

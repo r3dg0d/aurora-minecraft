@@ -29,6 +29,9 @@ public final class Themes {
     private static final Map<String, Source> SOURCES = new LinkedHashMap<>();
     private static Theme sourced;
     private static Theme active = Theme.AURORA_DARK;
+    /** The theme before the glass opacity setting is applied to it. */
+    private static Theme source = Theme.AURORA_DARK;
+    private static Theme preview;
     private static double nextPoll;
     private static Path watched;
     private static FileTime watchedTime;
@@ -46,7 +49,20 @@ public final class Themes {
     }
 
     public static Theme active() {
-        return active;
+        return preview != null ? preview : active;
+    }
+
+    /** Shows a theme that is being edited everywhere, without selecting or saving it. Null ends the preview. */
+    public static void preview(Theme theme) {
+        preview = theme == null ? null : theme.withGlassScale(AuroraConfig.get().glass.opacity);
+    }
+
+    public static Theme source() {
+        return source;
+    }
+
+    public static boolean isUserTheme(String id) {
+        return USER.containsKey(id);
     }
 
     /** Extension point; see {@code AuroraApi}. */
@@ -80,7 +96,7 @@ public final class Themes {
         return t == null ? id : t.name();
     }
 
-    private static Optional<Path> desktopFile() {
+    public static Optional<Path> desktopFile() {
         return MaterialColorsAdapter.locate(System.getenv(), AuroraConfig.get().theme.desktopFile);
     }
 
@@ -151,6 +167,7 @@ public final class Themes {
                 Aurora.LOGGER.warn("Ignoring accent: {}", e.getMessage());
             }
         }
+        source = base;
         active = base.withGlassScale(AuroraConfig.get().glass.opacity);
     }
 

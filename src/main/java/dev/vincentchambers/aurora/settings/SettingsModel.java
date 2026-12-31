@@ -7,6 +7,7 @@ import dev.vincentchambers.aurora.config.Presets;
 import dev.vincentchambers.aurora.hud.HudEditorScreen;
 import dev.vincentchambers.aurora.photo.PhotoScreen;
 import dev.vincentchambers.aurora.theme.Themes;
+import dev.vincentchambers.aurora.theme.editor.ThemeEditorScreen;
 import dev.vincentchambers.aurora.ui.Icons;
 import java.io.IOException;
 import java.util.List;
@@ -62,7 +63,8 @@ final class SettingsModel {
                         Aurora.LOGGER.warn("Could not export the theme", e);
                     }
                 }),
-                new Setting.Action("theme_reload", Icons.REFRESH, Themes::reload))),
+                new Setting.Action("theme_reload", Icons.REFRESH, Themes::reload),
+                new Setting.Action("theme_editor", Icons.EDIT, () -> Minecraft.getInstance().gui.setScreen(new ThemeEditorScreen(Minecraft.getInstance().gui.screen()))))),
             new Category("glass", Icons.BLUR, List.of(
                 new Setting.Toggle("blur", () -> c().glass.blur, v -> c().glass.blur = v, D.glass.blur),
                 new Setting.Toggle("transparency", () -> c().glass.transparency, v -> c().glass.transparency = v, D.glass.transparency),

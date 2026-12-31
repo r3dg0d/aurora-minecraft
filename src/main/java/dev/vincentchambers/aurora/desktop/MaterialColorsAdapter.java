@@ -47,6 +47,32 @@ public final class MaterialColorsAdapter {
         }
     }
 
+    /** The picture behind the desktop, when the palette or the note its generator leaves beside it names one. Only the path is read here. */
+    public static Optional<Path> wallpaper(Path palette) {
+        try {
+            Path note = palette.resolveSibling("wallpaper").resolve("path.txt");
+            if (Files.isRegularFile(note) && Files.size(note) < 8192) {
+                return picture(Files.readString(note).strip());
+            }
+            if (Files.size(palette) <= MAX_BYTES) {
+                JsonObject c = JsonParser.parseString(Files.readString(palette)).getAsJsonObject();
+                for (String key : List.of("wallpaper", "image")) {
+                    if (c.has(key) && c.get(key).isJsonPrimitive()) {
+                        return picture(c.get(key).getAsString());
+                    }
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // No usable note: there is simply no desktop picture to offer.
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<Path> picture(String path) {
+        Path p = path.isEmpty() ? null : Path.of(path.replaceFirst("^file://", ""));
+        return p != null && p.isAbsolute() && Files.isRegularFile(p) ? Optional.of(p) : Optional.empty();
+    }
+
     static Theme parse(JsonObject c) {
         int base = color(c, "surface", 0);
         int text = color(c, "on_surface", 0);
