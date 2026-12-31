@@ -60,14 +60,13 @@ vec3 aurora(vec3 dir, vec3 sun, int samples, float jitter) {
     for (int i = 0; i < samples; i++) {
         float a = (float(i) + jitter) / float(samples);
         a *= a * 0.4 + 0.6; // more samples near the hem
-        float weight = exp(-a * 2.7) * smoothstep(0.0, 0.03, a);
+        float weight = exp(-a * 2.7) * smoothstep(0.0, 0.03, a) * smoothstep(1.0, 0.7, a);
         float density = curtains(ground * (1.0 + a * 0.80), a, frameTimeCounter) * weight * (0.6 + 0.8 * a);
         vec3 tint = mix(vec3(0.05, 1.00, 0.36), vec3(0.04, 0.78, 0.74), smoothstep(0.06, 0.30, a));
         tint = mix(tint, vec3(0.16, 0.30, 1.00), smoothstep(0.26, 0.55, a));
         tint = mix(tint, vec3(0.58, 0.16, 0.95), smoothstep(0.50, 0.90, a));
         sum += tint * density;
     }
-    // Magenta fringe under the brightest hems.
     return sum / float(samples) * 3.6 * strength * smoothstep(0.04, 0.24, dir.y);
 }
 
@@ -96,7 +95,7 @@ vec3 stars(vec3 dir, vec3 sun) {
 }
 
 #if defined NETHER
-vec3 netherAir() { vec3 f = toLinear(fogColor); return mix(f, vec3(luma(f)), 0.2) * 1.3 + vec3(0.012, 0.004, 0.002); }
+vec3 netherAir() { vec3 f = toLinear(fogColor); return mix(f, vec3(luma(f)), 0.4) * 1.3 + vec3(0.012, 0.004, 0.002); }
 vec3 fullSky(vec3 dir, vec3 sun, int samples, float jitter) { return netherAir(); }
 #elif defined END
 uniform float endFlashIntensity;

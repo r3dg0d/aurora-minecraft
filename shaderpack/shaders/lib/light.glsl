@@ -3,12 +3,16 @@ const vec3 WARM = vec3(1.0, 0.60, 0.31);
 // Vanilla light level to brightness: a long, soft falloff with a hot core.
 float lampCurve(float l) { return pow(l, 5.0) * 2.5 + l * l * 0.42; }
 
+uniform int heldBlockLightValue, heldBlockLightValue2;
+
 vec3 lampLight(vec3 player, vec3 normal, float level) {
     vec3 tint = WARM;
 #if defined VOXELS && defined READ_VOXELS
     tint = lampTint(player, normal, WARM);
 #endif
-    return tint * lampCurve(level);
+    // A torch in the hand lights the way.
+    float held = max(float(max(heldBlockLightValue, heldBlockLightValue2)) - length(player), 0.0) / 15.0;
+    return tint * lampCurve(level) + WARM * lampCurve(held) * (1.0 - level * 0.7);
 }
 
 // Light arriving from no particular direction.
