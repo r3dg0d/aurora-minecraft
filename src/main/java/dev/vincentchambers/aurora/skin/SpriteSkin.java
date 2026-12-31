@@ -19,7 +19,8 @@ public final class SpriteSkin {
     private static final Map<String, String> GLYPHS = Map.ofEntries(
         Map.entry("icon/language", Icons.LANGUAGE), Map.entry("icon/accessibility", Icons.ACCESSIBILITY), Map.entry("icon/search", Icons.SEARCH),
         Map.entry("icon/info", Icons.INFO), Map.entry("icon/checkmark", Icons.CHECK), Map.entry("pause_menu/bug", Icons.WARNING),
-        Map.entry("pause_menu/feedback", Icons.EDIT), Map.entry("pause_menu/player_reporting", Icons.CHAT), Map.entry("pause_menu/social_interactions", Icons.PERSON), Map.entry("pause_menu/other_players", Icons.GROUP), Map.entry("friends/friends", Icons.PERSON),
+        Map.entry("pause_menu/feedback", Icons.EDIT),
+        Map.entry("pause_menu/player_reporting", Icons.CHAT), Map.entry("pause_menu/social_interactions", Icons.PERSON), Map.entry("pause_menu/other_players", Icons.GROUP), Map.entry("friends/friends", Icons.PERSON),
         Map.entry("widget/page_forward", Icons.CHEVRON_RIGHT), Map.entry("widget/page_backward", Icons.BACK),
         Map.entry("recipe_book/page_forward", Icons.CHEVRON_RIGHT), Map.entry("recipe_book/page_backward", Icons.BACK),
         Map.entry("widget/cross_button", Icons.CLOSE), Map.entry("transferable_list/select", Icons.CHEVRON_RIGHT),
