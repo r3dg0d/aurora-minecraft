@@ -49,9 +49,9 @@ public final class SkyAurora {
         }
         Matrix4f toWorld = new Matrix4f(camera.projectionMatrix).mul(camera.viewRotationMatrix).invert();
         Matrix4f palette = "theme".equals(cfg.auroraPalette) ? themed(Draw.theme()) : natural();
-        float time = Motion.enabled() ? now / 1_000_000L % 7_200_000L / 1000.0F : 0.0F;
+        float time = cfg.auroraMotion ? Motion.enabled() ? now / 1_000_000L % 7_200_000L / 1000.0F : 0.0F : 40.0F;
         var transforms = RenderSystem.getDynamicUniforms().writeTransform(toWorld,
-            new Vector4f(time, strength, Math.clamp(cfg.auroraQuality, 8, 64), 0.0F), new Vector3f(), palette);
+            new Vector4f(time, strength, AdaptiveQuality.auroraSamples(Math.clamp(cfg.auroraQuality, 8, 64)), 0.0F), new Vector3f(), palette);
         pass.pushDebugGroup(() -> "AURORA borealis");
         pass.setPipeline(RenderSystem.getCompiledPipeline(AuroraPipelines.SKY_AURORA, pass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(pass);

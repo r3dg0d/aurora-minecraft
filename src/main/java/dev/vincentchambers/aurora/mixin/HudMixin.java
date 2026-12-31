@@ -5,6 +5,10 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.vincentchambers.aurora.hud.HudEditorScreen;
 import dev.vincentchambers.aurora.hud.HudLayout;
 import dev.vincentchambers.aurora.hud.HudWidgets;
+import dev.vincentchambers.aurora.render.Draw;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import dev.vincentchambers.aurora.hud.HudRenderer;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
@@ -46,7 +50,7 @@ abstract class HudMixin {
         }
         g.pose().pushMatrix();
         g.pose().translate(0.0F, -HudRenderer.LIFT);
-        original.call(g);
+        Draw.withAlpha(HudRenderer.presence(this.getCameraPlayer(), this.minecraft.gui.screen() != null), () -> original.call(g));
         g.pose().popMatrix();
     }
 
@@ -130,9 +134,30 @@ abstract class HudMixin {
     @WrapMethod(method = "extractScoreboardSidebar")
     private void aurora$scoreboard(GuiGraphicsExtractor g, Operation<Void> original) {
         if (HudRenderer.active()) {
+            g.pose().pushMatrix();
+            g.pose().translate(-6.0F, 0.0F);
             HudLayout.draw(g, "scoreboard", g.guiWidth() - 100, g.guiHeight() / 2 - 50, 100, 100, () -> original.call(g));
+            g.pose().popMatrix();
         } else {
             original.call(g);
+        }
+    }
+
+    /** Header and body are two stacked fills; draw them as one panel when the first arrives. */
+    @WrapOperation(method = "displayScoreboardSidebar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 0))
+    private void aurora$scoreHeader(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color, Operation<Void> original, @Share("top") LocalIntRef top) {
+        top.set(y0);
+        if (!HudRenderer.active()) {
+            original.call(g, x0, y0, x1, y1, color);
+        }
+    }
+
+    @WrapOperation(method = "displayScoreboardSidebar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 1))
+    private void aurora$scoreBody(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color, Operation<Void> original, @Share("top") LocalIntRef top) {
+        if (HudRenderer.active()) {
+            Draw.glass(g, x0 - 3, top.get() - 2, x1 - x0 + 3, y1 - top.get() + 4, 6, Draw.theme().base(), Draw.theme().glassCard());
+        } else {
+            original.call(g, x0, y0, x1, y1, color);
         }
     }
 }

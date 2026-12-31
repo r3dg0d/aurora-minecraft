@@ -84,7 +84,7 @@ final class SettingsModel {
                 new Setting.Toggle("pause", () -> c().menu.customPause, v -> c().menu.customPause = v, D.menu.customPause))),
             new Category("hud", Icons.DASHBOARD, List.of(
                 new Setting.Toggle("hud", () -> c().hud.custom, v -> c().hud.custom = v, D.hud.custom),
-                choice("hud_style", () -> c().hud.style, v -> c().hud.style = v, D.hud.style, "hud_style", "aurora", "classic", "minimal"),
+                choice("hud_style", () -> c().hud.style, v -> c().hud.style = v, D.hud.style, "hud_style", "aurora", "classic", "minimal", "immersive"),
                 new Setting.Action("hud_editor", Icons.EDIT, () -> {
                     Minecraft mc = Minecraft.getInstance();
                     if (mc.level != null) {
@@ -109,8 +109,15 @@ final class SettingsModel {
                 new Setting.Slider("contrast", () -> c().world.contrast, v -> c().world.contrast = v, D.world.contrast, 0, 1, 0.05F, PERCENT),
                 new Setting.Slider("vibrance", () -> c().world.vibrance, v -> c().world.vibrance = v, D.world.vibrance, 0, 1, 0.05F, PERCENT),
                 new Setting.Slider("vignette", () -> c().world.vignette, v -> c().world.vignette = v, D.world.vignette, 0, 1, 0.05F, PERCENT))),
+            new Category("accessibility", Icons.ACCESSIBILITY, List.of(
+                new Setting.Toggle("contrast_theme", () -> c().theme.id.equals("high_contrast"), v -> c().theme.id = v ? "high_contrast" : D.theme.id, false),
+                new Setting.Toggle("still", () -> c().motion.reduced, v -> c().motion.reduced = v, D.motion.reduced),
+                new Setting.Toggle("opaque", () -> !c().glass.transparency, v -> c().glass.transparency = !v, !D.glass.transparency),
+                new Setting.Toggle("no_glow", () -> !c().world.auroraMotion, v -> c().world.auroraMotion = !v, false))),
             new Category("general", Icons.TUNE, List.of(
                 new Setting.Choice("preset", Presets::current, Presets::apply, D.general.preset, Presets::ids, Presets::name),
+                new Setting.Toggle("adaptive", () -> c().general.adaptive, v -> c().general.adaptive = v, D.general.adaptive),
+                new Setting.Slider("adaptive_target", () -> (float) c().general.adaptiveTarget, v -> c().general.adaptiveTarget = Math.round(v), D.general.adaptiveTarget, 30, 240, 5, v -> Math.round(v) + " fps"),
                 choice("profile", () -> c().general.profile, ConfigIO::switchProfile, D.general.profile, "profile", "default", "building", "combat", "cinematic"),
                 choice("sounds", () -> c().sound.mode, v -> c().sound.mode = v, D.sound.mode, "sounds", "vanilla", "aurora", "silent"),
                 new Setting.Slider("sound_volume", () -> c().sound.volume, v -> c().sound.volume = v, D.sound.volume, 0, 1, 0.05F, PERCENT),

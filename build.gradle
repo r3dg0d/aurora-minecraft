@@ -43,6 +43,8 @@ dependencies {
     minecraft "com.mojang:minecraft:${mc}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // -PwithMods=sodium,iris,... adds the named mods, at the versions in gradle.properties, to the development client only.
+    (project.findProperty('withMods') ?: '').tokenize(',').each { localRuntime "maven.modrinth:${it}:${project.property('compat_' + it)}" }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

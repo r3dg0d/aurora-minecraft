@@ -7,6 +7,7 @@ import dev.vincentchambers.aurora.config.ConfigIO;
 import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.core.Motion;
 import dev.vincentchambers.aurora.input.Keys;
+import dev.vincentchambers.aurora.render.AdaptiveQuality;
 import dev.vincentchambers.aurora.render.FontScale;
 import dev.vincentchambers.aurora.theme.Themes;
 import net.fabricmc.api.ClientModInitializer;
@@ -48,6 +49,7 @@ public final class Aurora implements ClientModInitializer {
     /** Start of GUI extraction, once per rendered frame. */
     public static void beginFrame(Minecraft minecraft) {
         Clock.beginFrame(System.nanoTime());
+        AdaptiveQuality.frame(Clock.delta());
         Themes.poll(Clock.now());
         FontScale.sync(minecraft);
     }

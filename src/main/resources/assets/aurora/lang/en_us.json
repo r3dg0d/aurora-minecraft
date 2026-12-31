@@ -159,5 +159,19 @@
   "aurora.hud.armor": "Armour",
   "aurora.hud.effects": "Status effects",
   "aurora.hud.boss": "Boss bar",
-  "aurora.hud.scoreboard": "Scoreboard"
+  "aurora.hud.scoreboard": "Scoreboard",
+  "aurora.setting.adaptive": "Adaptive quality",
+  "aurora.setting.adaptive.desc": "Eases off auroras, bloom and grading while the frame rate is under target.",
+  "aurora.setting.adaptive_target": "Target frame rate",
+  "aurora.setting.adaptive_target.desc": "Used by adaptive quality.",
+  "aurora.setting.contrast_theme": "High contrast",
+  "aurora.setting.contrast_theme.desc": "Solid black surfaces, white text and strong outlines.",
+  "aurora.setting.still": "Reduce motion",
+  "aurora.setting.still.desc": "Fades instead of movement, everywhere.",
+  "aurora.setting.opaque": "Solid panels",
+  "aurora.setting.opaque.desc": "No transparency behind text.",
+  "aurora.setting.no_glow": "Still auroras",
+  "aurora.setting.no_glow.desc": "Curtains hold their shape instead of moving.",
+  "aurora.category.accessibility": "Accessibility",
+  "aurora.value.hud_style.immersive": "Immersive"
 }

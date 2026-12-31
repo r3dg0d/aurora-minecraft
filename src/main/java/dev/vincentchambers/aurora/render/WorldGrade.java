@@ -29,13 +29,13 @@ public final class WorldGrade {
 
     public static void render(RenderTarget scene) {
         AuroraConfig.World cfg = AuroraConfig.get().world;
-        if (failed || !Aurora.enabled() || !cfg.grade || ShaderPacks.active()) {
+        if (failed || !Aurora.enabled() || !cfg.grade || !AdaptiveQuality.grade() || ShaderPacks.active()) {
             return;
         }
         try {
             allocate(scene.width, scene.height);
             RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(scene.getColorTexture(), copy.getColorTexture(), 0, 0, 0, 0, 0, scene.width, scene.height);
-            boolean glow = cfg.bloom > 0.01F;
+            boolean glow = cfg.bloom > 0.01F && AdaptiveQuality.bloom();
             if (glow) {
                 filter(AuroraPipelines.BLOOM_BRIGHT, copy.getColorTextureView(), LEVELS[0]);
                 filter(AuroraPipelines.BLUR_DOWN, LEVELS[0].getColorTextureView(), LEVELS[1]);

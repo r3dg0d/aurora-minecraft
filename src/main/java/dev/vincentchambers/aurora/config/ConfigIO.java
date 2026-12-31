@@ -98,6 +98,7 @@ public final class ConfigIO {
         c.world.bloom = clamp(c.world.bloom, 0.0F, 1.0F, 0.35F);
         c.world.contrast = clamp(c.world.contrast, 0.0F, 1.0F, 0.25F);
         c.world.vibrance = clamp(c.world.vibrance, 0.0F, 1.0F, 0.2F);
+        c.general.adaptiveTarget = Math.clamp(c.general.adaptiveTarget, 20, 360);
         c.world.vignette = clamp(c.world.vignette, 0.0F, 1.0F, 0.0F);
         c.sound.volume = clamp(c.sound.volume, 0.0F, 1.0F, 0.5F);
         c.hud.layout.values().forEach(p -> {

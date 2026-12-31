@@ -59,6 +59,32 @@ public final class HudRenderer {
         return active() && !"classic".equals(AuroraConfig.get().hud.style);
     }
 
+    private static final Tween PRESENCE = new Tween(1.0F);
+    private static int seenSlot = -1;
+    private static float seenHealth = -1.0F;
+    private static int seenFood = -1;
+    private static double presentUntil;
+
+    /** Opacity of the hotbar group. The immersive style rests out of sight and returns whenever something needs attention. */
+    public static float presence(Player player, boolean busy) {
+        if (player == null || !"immersive".equals(AuroraConfig.get().hud.style)) {
+            return 1.0F;
+        }
+        int slot = player.getInventory().getSelectedSlot();
+        float health = player.getHealth();
+        int food = player.getFoodData().getFoodLevel();
+        boolean low = health <= player.getMaxHealth() * 0.5F || food <= 8 || player.getAirSupply() < player.getMaxAirSupply();
+        if (slot != seenSlot || health != seenHealth || food != seenFood || low || busy) {
+            seenSlot = slot;
+            seenHealth = health;
+            seenFood = food;
+            presentUntil = Clock.now() + 3.0;
+        }
+        boolean show = Clock.now() < presentUntil;
+        PRESENCE.to(show ? 1.0F : 0.0F, show ? 140.0F : 450.0F, Easing.EFFECTS);
+        return PRESENCE.value();
+    }
+
     private static boolean minimal() {
         return "minimal".equals(AuroraConfig.get().hud.style);
     }

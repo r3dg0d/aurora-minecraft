@@ -36,6 +36,9 @@ public final class AuroraConfig {
         public String preset = "high";
         /** Name of the profile these values belong to. */
         public String profile = "default";
+        /** Drop costly world effects while the frame rate is under {@link #adaptiveTarget}. */
+        public boolean adaptive = false;
+        public int adaptiveTarget = 60;
     }
 
     public static final class ThemeSection {
@@ -74,7 +77,7 @@ public final class AuroraConfig {
 
     public static final class Hud {
         public boolean custom = true;
-        /** aurora, classic, minimal */
+        /** aurora, classic, minimal, immersive */
         public String style = "aurora";
         public boolean numbers = false;
         public Map<String, Placement> layout = new LinkedHashMap<>();
@@ -115,6 +118,8 @@ public final class AuroraConfig {
         public float auroraIntensity = 0.8F;
         /** natural, theme */
         public String auroraPalette = "natural";
+        /** Off holds the curtains still, for people sensitive to moving light. */
+        public boolean auroraMotion = true;
         /** Samples through the curtain. */
         public int auroraQuality = 32;
         /** Colour treatment of the finished world image, off with shader packs. */
