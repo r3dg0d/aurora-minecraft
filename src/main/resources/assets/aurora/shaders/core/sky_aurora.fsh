@@ -31,8 +31,9 @@ vec2 warp(vec2 p, float t) {
     return p + (vec2(noise2(p * 0.45 + vec2(t * 0.012, 3.0)), noise2(p * 0.45 + vec2(8.0, -t * 0.010))) - 0.5) * 1.7;
 }
 
-float sheets(vec2 p, float a, float t) {
-    float sum = 0.0;
+// Bright surges run along the curtains now and then; returned in y so the hem can flush with them.
+vec2 sheets(vec2 p, float a, float t) {
+    vec2 sum = vec2(0.0);
     for (int k = 0; k < 4; k++) {
         float fk = float(k);
         float angle = 0.35 + fk * 0.21;
@@ -47,7 +48,9 @@ float sheets(vec2 p, float a, float t) {
         // Rays reach different heights; the hem stays continuous.
         float reach = mix(1.0, smoothstep(0.02, 0.75, comb * 1.35 - a * 0.42), smoothstep(0.0, 0.16, a));
         float extent = smoothstep(0.30, 0.68, noise1(q.x * 0.31 - t * 0.008 + fk * 57.0));
-        sum += sheet * reach * (0.35 + comb) * extent;
+        float surge = smoothstep(0.60, 0.92, noise1(q.x * 0.55 - t * 0.23 + fk * 11.0)) * smoothstep(0.35, 0.8, noise1(t * 0.031 + fk * 5.0));
+        float light = sheet * reach * (0.35 + comb) * extent;
+        sum += vec2(light * (1.0 + 1.5 * surge), light * surge);
     }
     return sum;
 }
@@ -72,10 +75,11 @@ void main() {
     float norm = 0.0;
     for (int i = 0; i < steps; i++) {
         float a = (float(i) + jitter) / float(steps); // 0 at the hem, 1 at the top of the curtain
-        float density = sheets(mix(low, high, a), a, t);
+        vec2 density = sheets(mix(low, high, a), a, t);
         float body = smoothstep(0.0, 0.035, a) * exp(-a * 2.6);
         vec3 color = a < 0.35 ? mix(TextureMat[0].rgb, TextureMat[1].rgb, a / 0.35) : mix(TextureMat[1].rgb, TextureMat[2].rgb, (a - 0.35) / 0.65);
-        sum += color * density * body;
+        color = mix(color, vec3(1.0, 0.30, 0.55), smoothstep(0.09, 0.0, a) * 0.75 * clamp(density.y / max(density.x, 1e-3) * 2.5, 0.0, 1.0));
+        sum += color * density.x * body;
         norm += body;
     }
     sum *= 4.4 / max(norm, 0.001) * ColorModulator.y * horizon;

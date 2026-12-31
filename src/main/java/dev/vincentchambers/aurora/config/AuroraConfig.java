@@ -144,6 +144,9 @@ public final class AuroraConfig {
     }
 
     public static final class World {
+        /** Ripples, leaves, fireflies, embers, dust, mist. */
+        public boolean ambience = true;
+        public float ambienceDensity = 1.0F;
         /** off, rare, natural, frequent, always, cinematic */
         public String auroras = "natural";
         public float auroraIntensity = 0.8F;

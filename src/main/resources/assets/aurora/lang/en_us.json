@@ -274,5 +274,13 @@
   "aurora.hud_editor.arrange.compact": "Compact",
   "aurora.hud_editor.arrange.corner": "Corner",
   "aurora.hud_editor.arrange.spread": "Spread",
-  "aurora.hud.experience": "Experience"
+  "aurora.hud.experience": "Experience",
+  "aurora.setting.ambience": "Living surroundings",
+  "aurora.setting.ambience.desc": "Ripples in the rain, falling leaves, fireflies, embers, dust and morning mist.",
+  "aurora.setting.ambience_density": "Amount",
+  "aurora.setting.ambience_density.desc": "Fewer or more of them. The game's own particle setting also applies.",
+  "aurora.value.aurora_palette.emerald": "Emerald",
+  "aurora.value.aurora_palette.violet": "Violet",
+  "aurora.value.aurora_palette.rose": "Rose",
+  "aurora.value.aurora_palette.ice": "Ice"
 }

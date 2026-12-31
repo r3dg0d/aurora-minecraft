@@ -55,7 +55,7 @@ public final class SkyAurora {
             return;
         }
         Matrix4f toWorld = new Matrix4f(camera.projectionMatrix).mul(camera.viewRotationMatrix).invert();
-        Matrix4f palette = "theme".equals(cfg.auroraPalette) ? themed(Draw.theme()) : natural();
+        Matrix4f palette = palette(cfg.auroraPalette);
         float time = cfg.auroraMotion ? Motion.enabled() ? now / 1_000_000L % 7_200_000L / 1000.0F : 0.0F : 40.0F;
         RenderTarget screen = Gpu.screen();
         int w = Math.max(1, screen.width / 2);
@@ -83,6 +83,21 @@ public final class SkyAurora {
         } else {
             Gpu.draw(pass, AuroraPipelines.SKY_AURORA_COMPOSITE, transforms, p -> Gpu.bind(p, "InSampler", texture.getColorTextureView()));
         }
+    }
+
+    private static Matrix4f palette(String name) {
+        return switch (name) {
+            case "theme" -> themed(Draw.theme());
+            case "emerald" -> colors(0x35F58C, 0x1FD6A0, 0x2D9BD0);
+            case "violet" -> colors(0x5BE0E8, 0x7C6CF5, 0xC04BE0);
+            case "rose" -> colors(0xFF7AA8, 0xD060D8, 0x6E5CF0);
+            case "ice" -> colors(0xA8F4FF, 0x64B8FF, 0x5A78F0);
+            default -> natural();
+        };
+    }
+
+    private static Matrix4f colors(int hem, int middle, int top) {
+        return new Matrix4f(rgb(hem), rgb(middle), rgb(top), new Vector4f());
     }
 
     /** Oxygen green at the hem, turning teal and violet with altitude. */

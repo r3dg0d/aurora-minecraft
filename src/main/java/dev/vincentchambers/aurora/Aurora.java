@@ -8,6 +8,7 @@ import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.core.Motion;
 import dev.vincentchambers.aurora.input.Keys;
 import dev.vincentchambers.aurora.skin.Tooltips;
+import dev.vincentchambers.aurora.world.Ambience;
 import dev.vincentchambers.aurora.render.AdaptiveQuality;
 import dev.vincentchambers.aurora.render.FontScale;
 import dev.vincentchambers.aurora.theme.Themes;
@@ -34,6 +35,7 @@ public final class Aurora implements ClientModInitializer {
         });
         Keys.register();
         Tooltips.register();
+        Ambience.register();
         applyConfig();
     }
 

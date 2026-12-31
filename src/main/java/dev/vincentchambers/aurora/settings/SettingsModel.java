@@ -123,8 +123,10 @@ final class SettingsModel {
             new Category("world", Icons.LANDSCAPE, List.of(
                 choice("auroras", () -> c().world.auroras, v -> c().world.auroras = v, D.world.auroras, "auroras", "off", "rare", "natural", "frequent", "always", "cinematic"),
                 new Setting.Slider("aurora_intensity", () -> c().world.auroraIntensity, v -> c().world.auroraIntensity = v, D.world.auroraIntensity, 0.1F, 1.5F, 0.05F, PERCENT),
-                choice("aurora_palette", () -> c().world.auroraPalette, v -> c().world.auroraPalette = v, D.world.auroraPalette, "aurora_palette", "natural", "theme"),
+                choice("aurora_palette", () -> c().world.auroraPalette, v -> c().world.auroraPalette = v, D.world.auroraPalette, "aurora_palette", "natural", "emerald", "violet", "rose", "ice", "theme"),
                 new Setting.Slider("aurora_quality", () -> (float) c().world.auroraQuality, v -> c().world.auroraQuality = Math.round(v), D.world.auroraQuality, 8, 64, 4, v -> Integer.toString((int) v)),
+                new Setting.Toggle("ambience", () -> c().world.ambience, v -> c().world.ambience = v, D.world.ambience),
+                new Setting.Slider("ambience_density", () -> c().world.ambienceDensity, v -> c().world.ambienceDensity = v, D.world.ambienceDensity, 0.25F, 2.0F, 0.25F, PERCENT),
                 new Setting.Header("image"),
                 new Setting.Toggle("grade", () -> c().world.grade, v -> c().world.grade = v, D.world.grade),
                 new Setting.Slider("bloom", () -> c().world.bloom, v -> c().world.bloom = v, D.world.bloom, 0, 1, 0.05F, PERCENT),
