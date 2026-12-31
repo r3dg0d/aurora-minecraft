@@ -54,6 +54,15 @@ public final class AuroraConfig {
         public float opacity = 1.0F;
         public float dim = 0.30F;
         public boolean highlight = true;
+        /** Strength of the lit rim. */
+        public float shine = 0.75F;
+        /** How strongly the rim bends what is behind it. */
+        public float refraction = 0.0F;
+        /** 0 is fully frosted, 1 lets detail through. */
+        public float clarity = 0.0F;
+        public float border = 0.45F;
+        /** Light that follows the pointer. */
+        public boolean spotlight = true;
         public float grain = 0.35F;
         public float radius = 1.0F;
         public boolean shadows = true;
@@ -68,9 +77,18 @@ public final class AuroraConfig {
 
     public static final class Menu {
         public boolean custom = true;
-        /** aurora, panorama, image */
-        public String background = "aurora";
-        public String image = "";
+        /** A MenuScene name, aurora (flat painting), or panorama */
+        public String background = "valley";
+        /** scene (its best hour), clock (local time), day, sunset, night */
+        public String time = "scene";
+        /** auto (by date), winter, spring, summer, autumn */
+        public String season = "auto";
+        /** Resolution of the landscape relative to the window. */
+        public float detail = 1.0F;
+        public boolean depthOfField = true;
+        /** aurora, minimal, cinematic, classic, desktop */
+        public String layout = "aurora";
+        public boolean recent = true;
         public boolean clock = true;
         public boolean customPause = true;
     }

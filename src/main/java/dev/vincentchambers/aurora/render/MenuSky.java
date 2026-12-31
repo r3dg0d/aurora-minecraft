@@ -23,17 +23,24 @@ public final class MenuSky {
     }
 
     public static boolean selected() {
-        return "aurora".equals(AuroraConfig.get().menu.background);
+        return "aurora".equals(AuroraConfig.get().menu.background) || MenuScene.selected();
     }
 
     public static void request() {
         requested = true;
+        if (MenuScene.selected() && MenuScene.changing()) {
+            if (FADE.to(0.0F, 260.0F, Easing.STANDARD).value() > 0.02F) {
+                return;
+            }
+            MenuScene.adopt();
+        }
         FADE.to(1.0F, 900.0F, Easing.STANDARD);
     }
 
     public static void render(RenderTarget target) {
         if (!requested) {
             FADE.snap(0.0F);
+            MenuScene.free();
             return;
         }
         requested = false;
@@ -47,6 +54,10 @@ public final class MenuSky {
         Theme t = Draw.theme();
         float time = Motion.spatial() ? (float) (Clock.now() % 3600.0) + 40.0F : 40.0F;
         Matrix4f palette = new Matrix4f(rgb(t.primary()), rgb(t.secondary()), rgb(t.tertiary()), rgb(base(t)));
+        if (MenuScene.selected()) {
+            MenuScene.render(target, time, FADE.value(), parallaxX, parallaxY, palette, t);
+            return;
+        }
         Gpu.fullscreen("AURORA menu sky", AuroraPipelines.MENU_SKY, target, new Matrix4f(), new Vector4f(time, FADE.value(), t.dark() ? 0.85F : 0.5F, 0.0F),
             new Vector3f(parallaxX, parallaxY, 0.0F), palette, p -> {
             });

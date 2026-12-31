@@ -3,6 +3,7 @@ package dev.vincentchambers.aurora.settings;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.config.ConfigIO;
+import dev.vincentchambers.aurora.config.Materials;
 import dev.vincentchambers.aurora.config.Presets;
 import dev.vincentchambers.aurora.hud.HudEditorScreen;
 import dev.vincentchambers.aurora.theme.Themes;
@@ -63,6 +64,7 @@ final class SettingsModel {
                 }),
                 new Setting.Action("theme_reload", Icons.REFRESH, Themes::reload))),
             new Category("glass", Icons.BLUR, List.of(
+                new Setting.Choice("material", Materials::current, Materials::apply, "inir", Materials::ids, named("material")),
                 new Setting.Toggle("blur", () -> c().glass.blur, v -> c().glass.blur = v, D.glass.blur),
                 new Setting.Toggle("transparency", () -> c().glass.transparency, v -> c().glass.transparency = v, D.glass.transparency),
                 new Setting.Slider("strength", () -> c().glass.strength, v -> c().glass.strength = v, D.glass.strength, 0.25F, 2.0F, 0.05F, PERCENT),
@@ -71,6 +73,11 @@ final class SettingsModel {
                 new Setting.Slider("radius", () -> c().glass.radius, v -> c().glass.radius = v, D.glass.radius, 0.0F, 1.5F, 0.05F, PERCENT),
                 new Setting.Slider("grain", () -> c().glass.grain, v -> c().glass.grain = v, D.glass.grain, 0.0F, 1.0F, 0.05F, PERCENT),
                 new Setting.Toggle("highlight", () -> c().glass.highlight, v -> c().glass.highlight = v, D.glass.highlight),
+                new Setting.Slider("shine", () -> c().glass.shine, v -> c().glass.shine = v, D.glass.shine, 0.0F, 1.0F, 0.05F, PERCENT),
+                new Setting.Slider("refraction", () -> c().glass.refraction, v -> c().glass.refraction = v, D.glass.refraction, 0.0F, 1.0F, 0.05F, PERCENT),
+                new Setting.Slider("clarity", () -> c().glass.clarity, v -> c().glass.clarity = v, D.glass.clarity, 0.0F, 1.0F, 0.05F, PERCENT),
+                new Setting.Slider("border", () -> c().glass.border, v -> c().glass.border = v, D.glass.border, 0.0F, 1.0F, 0.05F, PERCENT),
+                new Setting.Toggle("spotlight", () -> c().glass.spotlight, v -> c().glass.spotlight = v, D.glass.spotlight),
                 new Setting.Toggle("shadows", () -> c().glass.shadows, v -> c().glass.shadows = v, D.glass.shadows))),
             new Category("motion", Icons.MOTION, List.of(
                 new Setting.Toggle("motion", () -> c().motion.enabled, v -> c().motion.enabled = v, D.motion.enabled),
@@ -79,7 +86,13 @@ final class SettingsModel {
                 new Setting.Toggle("parallax", () -> c().motion.parallax, v -> c().motion.parallax = v, D.motion.parallax))),
             new Category("menus", Icons.HOME, List.of(
                 new Setting.Toggle("menu", () -> c().menu.custom, v -> c().menu.custom = v, D.menu.custom),
-                choice("background", () -> c().menu.background, v -> c().menu.background = v, D.menu.background, "background", "aurora", "panorama"),
+                choice("background", () -> c().menu.background, v -> c().menu.background = v, D.menu.background, "background", "valley", "forest", "city", "islands", "rain", "lake", "end", "aurora", "panorama"),
+                choice("layout", () -> c().menu.layout, v -> c().menu.layout = v, D.menu.layout, "layout", "aurora", "minimal", "cinematic", "classic", "desktop"),
+                choice("time", () -> c().menu.time, v -> c().menu.time = v, D.menu.time, "time", "scene", "clock", "day", "sunset", "night"),
+                choice("season", () -> c().menu.season, v -> c().menu.season = v, D.menu.season, "season", "auto", "winter", "spring", "summer", "autumn"),
+                new Setting.Slider("detail", () -> c().menu.detail, v -> c().menu.detail = v, D.menu.detail, 0.5F, 2.0F, 0.25F, PERCENT),
+                new Setting.Toggle("dof", () -> c().menu.depthOfField, v -> c().menu.depthOfField = v, D.menu.depthOfField),
+                new Setting.Toggle("recent", () -> c().menu.recent, v -> c().menu.recent = v, D.menu.recent),
                 new Setting.Toggle("clock", () -> c().menu.clock, v -> c().menu.clock = v, D.menu.clock),
                 new Setting.Toggle("pause", () -> c().menu.customPause, v -> c().menu.customPause = v, D.menu.customPause))),
             new Category("hud", Icons.DASHBOARD, List.of(

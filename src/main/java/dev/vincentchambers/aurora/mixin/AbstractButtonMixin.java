@@ -76,6 +76,10 @@ abstract class AbstractButtonMixin extends AbstractWidget.WithInactiveMessage im
         Component label = Draw.styled(this.getMessage(), Draw.Type.LABEL);
         float cy = this.getY() + this.getHeight() * 0.5F;
         Draw.withAlpha(this.alpha, () -> {
+            if (style.iconOnly()) {
+                Draw.icon(g, style.icon(), style.kind() == ButtonStyle.Kind.PRIMARY ? Draw.Type.ICON_FILLED : this.getHeight() >= 28 ? Draw.Type.ICON_LARGE : Draw.Type.ICON, this.getX() + this.getWidth() * 0.5F, cy, color);
+                return;
+            }
             float left = this.getX() + 8.0F;
             float room = this.getWidth() - 14.0F;
             if (style.icon() != null) {

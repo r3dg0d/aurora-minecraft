@@ -12,6 +12,16 @@ public final class Pointer {
         return (int) mc.mouseHandler.getScaledXPos(mc.getWindow());
     }
 
+    public static double preciseX() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.mouseHandler.getScaledXPos(mc.getWindow());
+    }
+
+    public static double preciseY() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.mouseHandler.getScaledYPos(mc.getWindow());
+    }
+
     public static int y() {
         Minecraft mc = Minecraft.getInstance();
         return (int) mc.mouseHandler.getScaledYPos(mc.getWindow());

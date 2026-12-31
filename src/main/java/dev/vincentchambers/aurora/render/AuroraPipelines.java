@@ -49,6 +49,10 @@ public final class AuroraPipelines {
     static final RenderPipeline BLUR_DOWN = textures(fullscreen("blur_down"), "InSampler").build();
     static final RenderPipeline BLUR_UP = textures(fullscreen("blur_up"), "InSampler").build();
     static final RenderPipeline MENU_SKY = fullscreen("menu_sky").build();
+    static final RenderPipeline SCENE_MAP = fullscreen("scene_map").build();
+    static final RenderPipeline SCENE_COARSE = textures(fullscreen("scene_coarse"), "InSampler").build();
+    static final RenderPipeline SCENE = textures(fullscreen("scene"), "Sampler0", "Sampler1").build();
+    static final RenderPipeline SCENE_FINISH = textures(fullscreen("scene_finish"), "Sampler0", "Sampler1").build();
     static final RenderPipeline SKY_AURORA = fullscreen("sky_aurora").build();
     static final RenderPipeline SKY_AURORA_COMPOSITE = textures(fullscreen("sky_aurora_composite"), "InSampler").withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE)).build();
     static final RenderPipeline BLOOM_BRIGHT = textures(fullscreen("bloom_bright"), "InSampler").build();

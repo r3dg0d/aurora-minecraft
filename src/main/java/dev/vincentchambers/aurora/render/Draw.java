@@ -2,7 +2,11 @@ package dev.vincentchambers.aurora.render;
 
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.config.AuroraConfig;
+import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.core.Colors;
+import dev.vincentchambers.aurora.core.Motion;
+import dev.vincentchambers.aurora.screen.Transitions;
+import dev.vincentchambers.aurora.ui.Pointer;
 
 import dev.vincentchambers.aurora.theme.Theme;
 import dev.vincentchambers.aurora.theme.Themes;
@@ -144,7 +148,7 @@ public final class Draw {
             BlurEngine.request();
             int r = corner(radius(radius));
             int c = Colors.alpha(tint, tintOpacity);
-            float param = (cfg.highlight ? 100.0F : 0.0F) + cfg.grain * 0.98F;
+            int param = bits(cfg.grain, 63) | bits(cfg.highlight ? cfg.shine : 0.0F, 63) << 6 | bits(cfg.refraction, 63) << 12 | bits(cfg.clarity, 31) << 18;
             submitRaw(g, AuroraPipelines.GLASS, ShapeRenderState.GLASS, groupAlpha, param, x, y, w, h, 0.5F, r | r << 8, r | r << 8, c, c, c, c);
         }
     }
@@ -153,11 +157,58 @@ public final class Draw {
     public static void panel(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius) {
         shadow(g, x, y + 2.0F, w, h, radius, 10.0F, 0.42F);
         glass(g, x, y, w, h, radius, theme().base(), theme().glassPanel());
+        outline(g, x, y, w, h, radius);
+        spotlight(g, x, y, w, h, radius, 0.10F);
+    }
+
+    /** The thin translucent border of a floating surface. */
+    public static void outline(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius) {
+        float strength = AuroraConfig.get().glass.border;
+        if (strength > 0.01F) {
+            stroke(g, x, y, w, h, radius, 0.5F, Colors.alpha(theme().dark() ? 0xFFFFFFFF : theme().shadow(), 0.17F * strength));
+        }
+    }
+
+    /** Light that follows the pointer across a surface. */
+    public static void spotlight(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, float strength) {
+        if (!AuroraConfig.get().glass.spotlight || !Motion.enabled() || !Transitions.inScreen() || Transitions.extractingLeaving()) {
+            return;
+        }
+        light(g, x, y, w, h, radius, (float) Pointer.preciseX(), (float) Pointer.preciseY(), 95.0F, Colors.alpha(Colors.mix(theme().primary(), 0xFFFFFFFF, 0.35F), strength));
+    }
+
+    /** Pool of light around (lx, ly), clipped to the rounded box. */
+    public static void light(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, float lx, float ly, float reach, int color) {
+        float cx = 0.25F + (lx - x) / w * 0.5F;
+        float cy = 0.25F + (ly - y) / h * 0.5F;
+        if (lx < x - reach || ly < y - reach || lx > x + w + reach || ly > y + h + reach || cx < 0 || cy < 0 || cx > 1 || cy > 1) {
+            return;
+        }
+        int r = corner(radius(radius));
+        submit(g, ShapeRenderState.LIGHT, cx, Math.round(cy * 1000.0F) + Math.min(reach, 500.0F) / 512.0F, x, y, w, h, 0.5F, r | r << 8, r | r << 8, color, color, color, color);
+    }
+
+    /** AURORA's own mark: a flowing three-strand ribbon. {@code energy} 0..1 is how far it swings. */
+    public static void ribbon(GuiGraphicsExtractor g, float x, float y, float w, float h, float energy, int left, int right) {
+        float phase = Motion.spatial() ? (float) (Clock.now() * 1.5 % 1256.6370614) : 1.0F;
+        submit(g, ShapeRenderState.WAVE, Math.clamp(energy, 0.0F, 1.0F), phase, x, y, w, h, 0.0F, 0, 0, left, right, right, left);
+    }
+
+    /** Shade inside a recessed surface. */
+    public static void inset(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, float depth, float opacity) {
+        int r = corner(radius(radius));
+        int c = Colors.alpha(theme().shadow(), opacity);
+        submit(g, ShapeRenderState.INSET, 0, depth, x, y, w, h, 0.5F, r | r << 8, r | r << 8, c, c, c, c);
+    }
+
+    private static int bits(float v, int max) {
+        return Math.round(Math.clamp(v, 0.0F, 1.0F) * max);
     }
 
     public static void popup(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius) {
         shadow(g, x, y + 1.0F, w, h, radius, 6.0F, 0.45F);
         glass(g, x, y, w, h, radius, theme().surface(), theme().glassPopup());
+        outline(g, x, y, w, h, radius);
     }
 
     /** A grouped area inside a panel. */

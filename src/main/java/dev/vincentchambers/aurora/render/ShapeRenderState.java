@@ -36,6 +36,9 @@ record ShapeRenderState(
     static final int RING = 3;
     static final int GLASS = 4;
     static final int BACKDROP = 5;
+    static final int LIGHT = 6;
+    static final int WAVE = 7;
+    static final int INSET = 8;
 
     static @Nullable ScreenRectangle bounds(Matrix3x2f pose, float x, float y, float w, float h, float expand, @Nullable ScreenRectangle scissor) {
         int x0 = (int) Math.floor(x - expand);
@@ -47,7 +50,7 @@ record ShapeRenderState(
     @Override
     public TextureSetup textureSetup() {
         // Resolved when the mesh is built, after the blur targets exist for this frame's window size.
-        return this.mode >= GLASS ? BlurEngine.textures() : TextureSetup.noTexture();
+        return this.mode == GLASS || this.mode == BACKDROP ? BlurEngine.textures() : TextureSetup.noTexture();
     }
 
     @Override
