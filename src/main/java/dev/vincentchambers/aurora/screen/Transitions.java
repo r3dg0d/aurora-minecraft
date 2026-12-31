@@ -1,6 +1,7 @@
 package dev.vincentchambers.aurora.screen;
 
 import dev.vincentchambers.aurora.Aurora;
+import dev.vincentchambers.aurora.core.Colors;
 import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Motion;
 import dev.vincentchambers.aurora.core.Tween;
@@ -23,6 +24,8 @@ import org.jspecify.annotations.Nullable;
 public final class Transitions {
     private static final Tween ENTER = new Tween(1.0F);
     private static final Tween LEAVE = new Tween(0.0F);
+    /** Covers the first moments of a world or dimension, then clears like eyes adjusting. */
+    private static final Tween VEIL = new Tween(0.0F);
     private static @Nullable Screen leaving;
     private static @Nullable Screen current;
     private static @Nullable Screen pendingFrom;
@@ -52,6 +55,10 @@ public final class Transitions {
         if (!Aurora.enabled() || from == to) {
             return;
         }
+        if (to == null && from != null && isPassage(from)) {
+            VEIL.snap(1.0F);
+            VEIL.to(0.0F, 850.0F, Easing.EFFECTS);
+        }
         if ((from == null || to == null) && !(from instanceof ChatScreen) && !(to instanceof ChatScreen)) {
             Sounds.screen(to != null);
         }
@@ -70,6 +77,11 @@ public final class Transitions {
 
     private static float enterMillis(Screen s) {
         return s instanceof AbstractContainerScreen<?> ? 230.0F : s instanceof net.minecraft.client.gui.screens.PauseScreen ? 280.0F : 250.0F;
+    }
+
+    private static boolean isPassage(Screen s) {
+        String name = s.getClass().getName();
+        return name.contains("LevelLoading") || name.contains("ReceivingLevel") || name.contains("Progress");
     }
 
     private static boolean canReplay(Screen s) {
@@ -109,6 +121,10 @@ public final class Transitions {
     public static void endFrame(GuiGraphicsExtractor g) {
         Backdrop.endFrame(g);
         drawLeaving(g);
+        float veil = VEIL.value();
+        if (veil > 0.004F) {
+            Draw.fill(g, 0, 0, g.guiWidth(), g.guiHeight(), 0, Colors.alpha(Draw.theme().base(), veil));
+        }
     }
 
     /** Background of the current screen has been laid down; the departing one belongs right on top of it. */

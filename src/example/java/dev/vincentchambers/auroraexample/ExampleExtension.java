@@ -29,7 +29,7 @@ public final class ExampleExtension implements AuroraPlugin {
         api.registerHudWidget(new Biome());
 
         // Blur on at 1x with shadows, light grain, no parallax, rare auroras at 20 samples, colour grading with faint bloom.
-        api.registerPreset("example_calm", "Calm", new Presets.Settings(true, 1.0F, true, 0.35F, false, "rare", 20, true, 0.15F, 1.0F));
+        api.registerPreset("example_calm", "Calm", new Presets.Settings(true, 1.0F, true, 0.35F, false, "rare", 20, true, 0.15F, 1.0F, 1.0F));
 
         // Buttons are matched by translation key, so this also works for buttons another mod adds.
         api.registerMenuButton("menu.shareToLan", Icons.WIFI, false);
