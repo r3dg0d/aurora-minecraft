@@ -98,9 +98,19 @@ public final class AuroraConfig {
     }
 
     public static final class World {
-        /** off, rare, natural, frequent, always */
+        /** off, rare, natural, frequent, always, cinematic */
         public String auroras = "natural";
         public float auroraIntensity = 0.8F;
+        /** natural, theme */
+        public String auroraPalette = "natural";
+        /** Samples through the curtain. */
+        public int auroraQuality = 32;
+        /** Colour treatment of the finished world image, off with shader packs. */
+        public boolean grade = true;
+        public float bloom = 0.35F;
+        public float contrast = 0.25F;
+        public float vibrance = 0.20F;
+        public float vignette = 0.10F;
     }
 
     public static final class Sound {

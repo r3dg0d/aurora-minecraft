@@ -127,6 +127,19 @@ public final class Driver {
                 new LevelSettings(a[1], GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT),
                 new WorldOptions(a.length > 2 ? Long.parseLong(a[2]) : 26L, true, false), WorldPresets::createNormalWorldDimensions, new TitleScreen());
             case "load" -> mc.createWorldOpenFlows().openWorld(a[1], () -> say("load cancelled"));
+            case "look" -> {
+                mc.player.setYRot(Float.parseFloat(a[1]));
+                mc.player.setXRot(Float.parseFloat(a[2]));
+            }
+            case "menu" -> {
+                var server = mc.getSingleplayerServer();
+                var id = mc.player.getUUID();
+                var pos = mc.player.blockPosition().offset(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+                server.execute(() -> {
+                    var p = server.getPlayerList().getPlayer(id);
+                    p.openMenu(p.level().getBlockState(pos).getMenuProvider(p.level(), pos));
+                });
+            }
             case "title" -> mc.gui.setScreen(new TitleScreen());
             case "settings" -> mc.gui.setScreen(new SettingsScreen(mc.gui.screen()));
             case "close" -> mc.gui.setScreen(null);

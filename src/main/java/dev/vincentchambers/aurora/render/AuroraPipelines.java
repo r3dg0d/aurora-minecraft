@@ -30,6 +30,9 @@ public final class AuroraPipelines {
     static final RenderPipeline BLUR_DOWN = fullscreen("blur_down").withBindGroupLayout(BindGroupLayouts.IN_SAMPLER).build();
     static final RenderPipeline BLUR_UP = fullscreen("blur_up").withBindGroupLayout(BindGroupLayouts.IN_SAMPLER).build();
     static final RenderPipeline MENU_SKY = fullscreen("menu_sky").build();
+    static final RenderPipeline SKY_AURORA = fullscreen("sky_aurora").withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE)).build();
+    static final RenderPipeline BLOOM_BRIGHT = fullscreen("bloom_bright").withBindGroupLayout(BindGroupLayouts.IN_SAMPLER).build();
+    static final RenderPipeline GRADE = fullscreen("grade").withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1).build();
 
     private AuroraPipelines() {
     }

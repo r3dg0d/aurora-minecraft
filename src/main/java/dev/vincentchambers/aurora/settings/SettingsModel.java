@@ -90,6 +90,17 @@ final class SettingsModel {
             new Category("chat", Icons.CHAT, List.of(
                 new Setting.Toggle("chat", () -> c().chat.custom, v -> c().chat.custom = v, D.chat.custom),
                 new Setting.Toggle("chat_motion", () -> c().chat.animateMessages, v -> c().chat.animateMessages = v, D.chat.animateMessages))),
+            new Category("world", Icons.LANDSCAPE, List.of(
+                choice("auroras", () -> c().world.auroras, v -> c().world.auroras = v, D.world.auroras, "auroras", "off", "rare", "natural", "frequent", "always", "cinematic"),
+                new Setting.Slider("aurora_intensity", () -> c().world.auroraIntensity, v -> c().world.auroraIntensity = v, D.world.auroraIntensity, 0.1F, 1.5F, 0.05F, PERCENT),
+                choice("aurora_palette", () -> c().world.auroraPalette, v -> c().world.auroraPalette = v, D.world.auroraPalette, "aurora_palette", "natural", "theme"),
+                new Setting.Slider("aurora_quality", () -> (float) c().world.auroraQuality, v -> c().world.auroraQuality = Math.round(v), D.world.auroraQuality, 8, 64, 4, v -> Integer.toString((int) v)),
+                new Setting.Header("image"),
+                new Setting.Toggle("grade", () -> c().world.grade, v -> c().world.grade = v, D.world.grade),
+                new Setting.Slider("bloom", () -> c().world.bloom, v -> c().world.bloom = v, D.world.bloom, 0, 1, 0.05F, PERCENT),
+                new Setting.Slider("contrast", () -> c().world.contrast, v -> c().world.contrast = v, D.world.contrast, 0, 1, 0.05F, PERCENT),
+                new Setting.Slider("vibrance", () -> c().world.vibrance, v -> c().world.vibrance = v, D.world.vibrance, 0, 1, 0.05F, PERCENT),
+                new Setting.Slider("vignette", () -> c().world.vignette, v -> c().world.vignette = v, D.world.vignette, 0, 1, 0.05F, PERCENT))),
             new Category("general", Icons.TUNE, List.of(
                 new Setting.Toggle("enabled", () -> c().general.enabled, v -> {
                     c().general.enabled = v;

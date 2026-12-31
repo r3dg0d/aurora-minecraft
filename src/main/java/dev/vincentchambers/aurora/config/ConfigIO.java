@@ -94,6 +94,11 @@ public final class ConfigIO {
         c.glass.radius = clamp(c.glass.radius, 0.0F, 1.5F, 1.0F);
         c.motion.speed = clamp(c.motion.speed, 0.25F, 4.0F, 1.0F);
         c.world.auroraIntensity = clamp(c.world.auroraIntensity, 0.0F, 1.5F, 0.8F);
+        c.world.auroraQuality = Math.clamp(c.world.auroraQuality, 8, 64);
+        c.world.bloom = clamp(c.world.bloom, 0.0F, 1.0F, 0.35F);
+        c.world.contrast = clamp(c.world.contrast, 0.0F, 1.0F, 0.25F);
+        c.world.vibrance = clamp(c.world.vibrance, 0.0F, 1.0F, 0.2F);
+        c.world.vignette = clamp(c.world.vignette, 0.0F, 1.0F, 0.10F);
         c.sound.volume = clamp(c.sound.volume, 0.0F, 1.0F, 0.5F);
         c.hud.layout.values().forEach(p -> {
             p.scale = clamp(p.scale, 0.5F, 2.0F, 1.0F);

@@ -18,7 +18,7 @@
     "MinecraftMixin", "MouseHandlerMixin",
     "PauseScreenMixin",
     "ScreenMixin",
-    "SlotWidgetMixin",
+    "SkyRendererMixin", "SlotWidgetMixin",
     "TitleScreenMixin",
     "TrueTypeDefinitionMixin",
     "TrueTypeGlyphProviderMixin",
