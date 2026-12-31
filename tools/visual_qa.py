@@ -114,7 +114,7 @@ def rules():
 def visit(name, settle, shot=True):
     dim, x, z, yaw, pitch, clock, weather, up, extra = SCENES[name]
     exact = isinstance(up, str)
-    out = [f"cmd time set {clock}", f"cmd weather {weather}"]
+    out = [f"cmd execute in {dim} run time set {clock}", f"cmd weather {weather}"]
     if exact:
         out += [f"cmd execute in {dim} run tp @s {x} {up[2:]} {z} {yaw} {pitch}"]
     else:   # the ground's height is known only once the area is loaded
