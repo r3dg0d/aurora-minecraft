@@ -50,8 +50,8 @@ class ThemeTest {
     /** Every translation key named in the source exists in the English file. */
     @Test
     void translationsAreComplete() throws Exception {
-        var lang = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/aurora/lang/en_us.json"))).getAsJsonObject();
-        String model = Files.readString(Path.of("src/main/java/dev/vincentchambers/aurora/settings/SettingsModel.java"));
+        var lang = JsonParser.parseString(Files.readString(Path.of(System.getProperty("aurora.sources"), "resources/assets/aurora/lang/en_us.json"))).getAsJsonObject();
+        String model = Files.readString(Path.of(System.getProperty("aurora.sources"), "java/dev/vincentchambers/aurora/settings/SettingsModel.java"));
         var m = Pattern.compile("(?:new Setting\\.\\w+|choice)\\(\"(\\w+)\"").matcher(model);
         int n = 0;
         while (m.find()) {

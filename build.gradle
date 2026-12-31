@@ -131,6 +131,7 @@ java {
 test {
     useJUnitPlatform()
     workingDir = temporaryDir   // keeps the log files tests write out of the source tree
+    systemProperty 'aurora.sources', file('src/main').path
 }
 
 jar {
