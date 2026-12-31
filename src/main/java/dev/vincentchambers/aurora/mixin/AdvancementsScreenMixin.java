@@ -18,16 +18,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The window frame is an opaque texture drawn over the tree; here the glass goes behind it instead. */
 @Mixin(AdvancementsScreen.class)
 abstract class AdvancementsScreenMixin implements OwnSurface {
+    //#if MC >= 26.2
     @Shadow
     private int leftPos;
     @Shadow
     private int topPos;
+    //#endif
 
     @Inject(method = "extractInside", at = @At("HEAD"))
     private void aurora$panel(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (Aurora.enabled()) {
-            ContainerSkin.window(g, this.leftPos, this.topPos, 252, 140);
-            Draw.fill(g, this.leftPos + 9, this.topPos + 18, 234, 113, 6, dev.vincentchambers.aurora.core.Colors.alpha(Draw.theme().base(), 0.42F));
+            //#if MC >= 26.2
+            int x = this.leftPos;
+            int y = this.topPos;
+            //#else
+            //$$ int x = (g.guiWidth() - 252) / 2;
+            //$$ int y = (g.guiHeight() - 140) / 2;
+            //#endif
+            ContainerSkin.window(g, x, y, 252, 140);
+            Draw.fill(g, x + 9, y + 18, 234, 113, 6, dev.vincentchambers.aurora.core.Colors.alpha(Draw.theme().base(), 0.42F));
         }
     }
 

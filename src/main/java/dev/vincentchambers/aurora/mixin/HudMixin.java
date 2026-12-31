@@ -38,7 +38,7 @@ abstract class HudMixin {
     }
 
     @Shadow
-    private void extractSlot(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack, int seed) {
+    private void extractSlot(GuiGraphicsExtractor graphics, int x, int y/*+time*/, Player player, ItemStack stack, int seed) {
         throw new AssertionError();
     }
 
@@ -70,10 +70,10 @@ abstract class HudMixin {
         HudRenderer.hotbar(g, player.getInventory().getSelectedSlot(), !offhand.isEmpty() && left, !offhand.isEmpty() && !left, attack, () -> {
             int seed = 1;
             for (int i = 0; i < 9; i++) {
-                this.extractSlot(g, cx - 88 + i * 20, y, player, player.getInventory().getItem(i), seed++);
+                this.extractSlot(g, cx - 88 + i * 20, y/*+time*/, player, player.getInventory().getItem(i), seed++);
             }
             if (!offhand.isEmpty()) {
-                this.extractSlot(g, left ? cx - 117 : cx + 101, y, player, offhand, seed);
+                this.extractSlot(g, left ? cx - 117 : cx + 101, y/*+time*/, player, offhand, seed);
             }
         });
         ci.cancel();

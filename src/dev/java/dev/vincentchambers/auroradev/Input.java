@@ -40,7 +40,11 @@ final class Input {
         int key = InputConstants.class.getField("KEY_" + name.toUpperCase(Locale.ROOT)).getInt(null);
         long window = mc.getWindow().handle();
         //#if MC >= 26.3
+        //#if MC >= 26.4
         KeyEvent e = new KeyEvent(key, name.length() == 1 ? name.toLowerCase(Locale.ROOT).charAt(0) : 0, 0, false);
+        //#else
+        //$$ KeyEvent e = new KeyEvent(key, 0, 0);
+        //#endif
         mc.keyboardHandler.keyPress(window, 1, e);
         mc.keyboardHandler.keyPress(window, 0, e);
         //#else

@@ -31,6 +31,7 @@ for f in sorted(pathlib.Path(src).rglob('*Mixin.java')):
         for spec in re.findall(r'@Shadow.*?\n\s+(?:[\w@]+\s+)*?[\w<>?\[\].@ ]+ (\w+)(;|\()', s):
             key = spec[0] if spec[1] == '(' else 'field ' + spec[0]
             if key not in new: print(f'{f.stem}: shadow {key} missing in {cls.split(".")[-1]}'); bad += 1
+            elif old.get(key) and new[key] != old[key]: print(f'{f.stem}: shadow {key} differs\n      was {sorted(old[key])}\n      now {sorted(new[key])}')
     for t in dict.fromkeys(re.findall(r'target = "L([\w/$]+);([\w$<>]+)([(:][^"]*)"', s)):
         cls, name, desc = t[0].replace('/', '.'), t[1], t[2].lstrip(':')
         if cls.startswith('java.'): continue

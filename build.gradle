@@ -87,10 +87,29 @@ dependencies {
 processResources {
     def props = [version: project.version, mc: profile.range, target: target]
     inputs.properties props
+    inputs.file('build.gradle')   // the filters below are part of the output
     filesMatching('fabric.mod.json') { expand props }
+    if (target != newest) {
+        def includes = file('src/main/resources/assets/aurora/shaders/include')
+        inputs.file('gradle/versions.gradle')
+        exclude('assets/aurora/shaders/include')
+        eachFile { f ->
+            if (f.path =~ /shaders\/core\/.*[fv]sh$/) {
+                def original = f.file.getText('UTF-8')
+                def lines = translateShader(original, target, includes)
+                boolean first = true
+                f.filter { line ->      // the whole file is emitted in place of its first line
+                    if (!first) return null
+                    first = false
+                    lines
+                }
+            }
+        }
+    }
     filesMatching('aurora.mixins.json') {
         filter { line ->
             if (target != newest) line = line.replaceAll('"SlotWidgetMixin", ?', '')   // slots became widgets in 26.4
+            if (target in ['26.1', '26.2']) line = line.replace('"HudMixin"', '"EarlyShadersMixin", "HudMixin"')
             if (target == '26.1') line = line.replace('"GuiMixin"', '"GameRendererMixin", "MinecraftScreenMixin"')
             line
         }
@@ -109,7 +128,10 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    workingDir = temporaryDir   // keeps the log files tests write out of the source tree
+}
 
 jar {
     from('LICENSE') { rename { 'LICENSE_aurora' } }

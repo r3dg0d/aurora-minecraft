@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURORA for Minecraft</title>
+<meta name="description" content="A client-side visual overhaul for Minecraft: frosted glass, real-time motion and aurora skies.">
+<style>
+:root { color-scheme: dark; --base: #0b0e14; --surface: #121721; --line: #232b3a; --text: #e5eaf4; --dim: #a7b1c5; --accent: #9ec8ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--base); color: var(--text); font: 17px/1.6 "Google Sans Flex", system-ui, sans-serif; }
+main, header, footer { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+header { padding-top: 88px; padding-bottom: 40px; }
+h1 { font-size: clamp(44px, 8vw, 76px); line-height: 1; letter-spacing: -.02em; margin: 0 0 20px; }
+h2 { font-size: 26px; margin: 72px 0 12px; }
+p { max-width: 64ch; color: var(--dim); margin: 0 0 16px; }
+header p { font-size: 20px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 24px; }
+figure { margin: 0; } figcaption { color: var(--dim); font-size: 14px; padding-top: 8px; }
+ol { padding-left: 22px; color: var(--dim); } code { background: var(--surface); padding: 2px 6px; border-radius: 6px; color: var(--text); }
+footer { padding-top: 72px; padding-bottom: 56px; } footer p { font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+<h1>AURORA</h1>
+<p>A visual overhaul for Minecraft Java Edition. Frosted glass that blurs the world behind it, motion that keeps up with you, and northern lights on some nights.</p>
+</header>
+<main>
+<img src="images/menu.webp" alt="AURORA main menu with an aurora sky, a column of glass buttons and a clock" width="1920" height="1080">
+<h2>In the world</h2>
+<p>Your inventory opens over a softly blurred world and closes without holding you up. Every part of the HUD can be moved, scaled, faded or hidden.</p>
+<div class="pair">
+<figure><img src="images/inventory.webp" alt="Inventory on a glass panel over the blurred world" width="1920" height="1080" loading="lazy"><figcaption>Inventory</figcaption></figure>
+<figure><img src="images/hud.webp" alt="Heads-up display with a glass hotbar and slim health and hunger bars" width="1920" height="1080" loading="lazy"><figcaption>Aurora HUD</figcaption></figure>
+<figure><img src="images/night.webp" alt="Green and violet aurora over a dark landscape" width="1920" height="1080" loading="lazy"><figcaption>An aurora night</figcaption></figure>
+<figure><img src="images/shaders.webp" alt="Sunset over water with the AURORA shader pack" width="1920" height="1080" loading="lazy"><figcaption>The optional shader pack, with Iris</figcaption></figure>
+</div>
+<h2>Install</h2>
+<ol>
+<li>Install <a href="https://fabricmc.net/use/">Fabric Loader</a> for your Minecraft version, 26.1 to 26.4.1.</li>
+<li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> and the AURORA file for that version in your <code>mods</code> folder.</li>
+<li>Start the game. The palette button on the main menu opens AURORA's settings.</li>
+</ol>
+<p>For the shader pack, add Sodium and Iris, then put the shader zip in <code>shaderpacks</code>.</p>
+<h2>Make it yours</h2>
+<p>Themes are small JSON files, and mods can add themes, HUD widgets and presets. See <a href="extensions.md">Extending AURORA</a>.</p>
+</main>
+<footer><p>MIT licensed. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p></footer>
+</body>
+</html>

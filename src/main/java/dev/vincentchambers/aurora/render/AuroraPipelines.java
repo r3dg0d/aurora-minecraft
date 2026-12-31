@@ -56,6 +56,12 @@ public final class AuroraPipelines {
     private AuroraPipelines() {
     }
 
+    //#if MC < 26.3
+    //$$ public static RenderPipeline loadingBar() {
+    //$$     return SHAPE;
+    //$$ }
+    //#endif
+
     private static RenderPipeline.Builder shape(String fragment) {
         return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(id("pipeline/" + fragment))
@@ -77,7 +83,11 @@ public final class AuroraPipelines {
     private static RenderPipeline.Builder fullscreen(String fragment) {
         return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(id("pipeline/" + fragment))
+            //#if MC >= 26.4
             .withVertexShader("core/screentriangle")
+            //#else
+            //$$ .withVertexShader("core/screenquad")
+            //#endif
             .withFragmentShader(id("core/" + fragment))
             //#if MC >= 26.2
             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)

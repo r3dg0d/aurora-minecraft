@@ -8,6 +8,7 @@
 //
 //   g/*+mouse*/             expands to the mouse and partial tick arguments that 26.4 removed from draw methods
 //   g/*+delta*/             the same for the DeltaTracker argument of HUD methods
+//   y/*+time*/              the same for drawing one hotbar slot
 //   ticks/*+xy*/            the same for the mouse position in the chat
 ext.profiles = [
     '26.4': [minecraft: '26.4.1', api: '0.170.1+26.4.1', modmenu: '22.0.0', range: '>=26.4 <26.5'],
@@ -77,6 +78,8 @@ ext.translate = { String text, String target ->
              .replaceAll(/(\w+)\/\*\+mouse\*\//, '$1, mouseX, mouseY, partial')
              .replaceAll(/int ticks\/\*\+xy\*\//, 'int ticks, int mouseX, int mouseY').replaceAll(/ticks\/\*\+xy\*\//, 'ticks, mouseX, mouseY')
              .replaceAll(/(GuiGraphicsExtractor \w+)\/\*\+delta\*\//, '$1, net.minecraft.client.DeltaTracker delta')
+             .replaceAll(/int y\/\*\+time\*\//, 'int y, net.minecraft.client.DeltaTracker delta')
+             .replaceAll(/y\/\*\+time\*\//, 'y, this.minecraft.getDeltaTracker()')
              .replaceAll(/(\w+)\/\*\+delta\*\//, '$1, delta')
              .replaceAll(/(\w+)\/\*\+away\*\//, '$1, -1000, -1000, 0.0F')
              .replaceAll(/(\w+)\/\*\+partial\*\//, '$1, partial')
@@ -93,5 +96,28 @@ ext.translate = { String text, String target ->
         def seen = [] as Set
         s = s.readLines().findAll { !it.startsWith('import ') || seen.add(it) }.join('\n') + '\n'
     }
+    return s
+}
+
+// Shaders. 26.4 resolves "#include"; before that the loading screen could not import anything, so includes are written out
+// at build time. The uniform blocks below declare the game's own interface, whose member order changed in 26.3.
+ext.translateShader = { String text, String target, File includes ->
+    int mc = number(target)
+    boolean packed = mc >= number('26.3')
+    def blocks = [
+        'minecraft:projection.glsl'       : 'layout(std140) uniform Projection {\n    mat4 ProjMat;\n};',
+        'minecraft:dynamictransforms.glsl': 'layout(std140) uniform DynamicTransforms {\n    mat4 ModelViewMat;\n' + (packed
+            ? '    mat4 TextureMat;\n    vec4 ColorModulator;\n    vec3 ModelOffset;\n};'
+            : '    vec4 ColorModulator;\n    vec3 ModelOffset;\n    mat4 TextureMat;\n};'),
+        'minecraft:globals.glsl'          : 'layout(std140) uniform Globals {\n    ivec3 CameraBlockPos;\n' + (packed
+            ? '    float GlintAlpha;\n    vec3 CameraOffset;\n    float GameTime;\n    vec2 ScreenSize;\n    int MenuBlurRadius;\n    int UseRgss;\n};'
+            : '    vec3 CameraOffset;\n    vec2 ScreenSize;\n    float GlintAlpha;\n    float GameTime;\n    int MenuBlurRadius;\n    int UseRgss;\n};'),
+    ]
+    def s = text.replaceAll(/#include <([\w:.]+)>/) { all, name ->
+        def body = blocks[name] ?: new File(includes, name.replace('aurora:', '')).getText('UTF-8')
+        java.util.regex.Matcher.quoteReplacement(body)
+    }
+    // Attributes and varyings were still matched by name.
+    if (!packed) s = s.replaceAll(/#extension GL_ARB_separate_shader_objects : require\n/, '').replaceAll(/layout\(location = \d+\) /, '')
     return s
 }

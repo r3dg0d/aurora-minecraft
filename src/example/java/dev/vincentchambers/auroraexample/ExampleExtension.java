@@ -3,6 +3,7 @@ package dev.vincentchambers.auroraexample;
 import dev.vincentchambers.aurora.api.AuroraApi;
 import dev.vincentchambers.aurora.api.AuroraPlugin;
 import dev.vincentchambers.aurora.api.HudWidget;
+import dev.vincentchambers.aurora.config.Presets;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.theme.Theme;
 import dev.vincentchambers.aurora.ui.Icons;
@@ -27,11 +28,8 @@ public final class ExampleExtension implements AuroraPlugin {
 
         api.registerHudWidget(new Biome());
 
-        api.registerPreset("example_calm", "Calm", config -> {
-            config.motion.parallax = false;
-            config.world.auroras = "rare";
-            config.world.bloom = 0.15F;
-        });
+        // Blur on at 1x with shadows, light grain, no parallax, rare auroras at 20 samples, colour grading with faint bloom.
+        api.registerPreset("example_calm", "Calm", new Presets.Settings(true, 1.0F, true, 0.35F, false, "rare", 20, true, 0.15F));
 
         // Buttons are matched by translation key, so this also works for buttons another mod adds.
         api.registerMenuButton("menu.shareToLan", Icons.WIFI, false);
