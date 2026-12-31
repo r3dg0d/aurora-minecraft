@@ -123,10 +123,17 @@ abstract class GuiGraphicsMixin implements GuiGraphicsAccess {
         Draw.withAlpha(Tooltips.presence(), () -> original.call(font, parts, x, y, positioner, style, width));
     }
     //#else
+    //#if MC >= 26.3
+    //$$ @WrapMethod(method = "tooltip")
+    //$$ private void aurora$tooltip(Font font, List<ClientTooltipComponent> parts, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier style, boolean flag, Operation<Void> original) {
+    //$$     Draw.withAlpha(Tooltips.presence(), () -> original.call(font, parts, x, y, positioner, style, flag));
+    //$$ }
+    //#else
     //$$ @WrapMethod(method = "tooltip")
     //$$ private void aurora$tooltip(Font font, List<ClientTooltipComponent> parts, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier style, Operation<Void> original) {
     //$$     Draw.withAlpha(Tooltips.presence(), () -> original.call(font, parts, x, y, positioner, style));
     //$$ }
+    //#endif
     //#endif
 
     @ModifyVariable(method = "innerFill", at = @At("HEAD"), argsOnly = true, ordinal = 4)
