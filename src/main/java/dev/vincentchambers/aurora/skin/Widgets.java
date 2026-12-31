@@ -113,7 +113,9 @@ public final class Widgets {
     }
 
     public static void slot(GuiGraphicsExtractor g, float x, float y, float size) {
-        Draw.fill(g, x + 0.5F, y + 0.5F, size - 1.0F, size - 1.0F, 3.5F, veil(0.065F));
+        Draw.fill(g, x + 0.5F, y + 0.5F, size - 1.0F, size - 1.0F, 3.5F, veil(0.085F));
+        Draw.inset(g, x + 0.5F, y + 0.5F, size - 1.0F, size - 1.0F, 3.5F, 5.0F, Draw.theme().dark() ? 0.34F : 0.16F);
+        Draw.fill(g, x + 4.0F, y + size - 1.0F, size - 8.0F, 0.5F, 0, veil(0.10F));
     }
 
     public static void slotHighlight(GuiGraphicsExtractor g, float x, float y, float size, float strength) {

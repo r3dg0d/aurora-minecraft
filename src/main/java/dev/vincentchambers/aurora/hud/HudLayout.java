@@ -25,6 +25,11 @@ public final class HudLayout {
         return AuroraConfig.get().hud.layout.getOrDefault(id, HOME);
     }
 
+    /** Notes where something sits by default without drawing it. */
+    public static void record(String id, float x, float y, float w, float h) {
+        DEFAULTS.put(id, new Bounds(x, y, w, h));
+    }
+
     public static void draw(GuiGraphicsExtractor g, String id, float x, float y, float w, float h, Runnable body) {
         DEFAULTS.put(id, new Bounds(x + g.pose().m20(), y + g.pose().m21(), w, h)); // screen position, including the lift of the hotbar group
         AuroraConfig.Placement p = placement(id);

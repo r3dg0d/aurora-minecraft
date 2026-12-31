@@ -3,6 +3,7 @@ package dev.vincentchambers.aurora.hud;
 import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.config.ConfigIO;
 import dev.vincentchambers.aurora.core.Colors;
+import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.screen.OwnSurface;
 import dev.vincentchambers.aurora.theme.Theme;
@@ -10,8 +11,10 @@ import dev.vincentchambers.aurora.ui.IconButton;
 import dev.vincentchambers.aurora.ui.Icons;
 import dev.vincentchambers.aurora.ui.Pointer;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -43,10 +46,10 @@ public final class HudEditorScreen extends Screen implements OwnSurface {
 
     @Override
     protected void init() {
-        String[] icons = {Icons.UNDO, Icons.REDO, Icons.REMOVE, Icons.ADD, Icons.LAYERS, Icons.VISIBLE, Icons.RESET, Icons.DELETE, Icons.CHECK};
-        String[] names = {"undo", "redo", "smaller", "larger", "opacity", "visible", "reset", "reset_all", "done"};
+        String[] icons = {Icons.UNDO, Icons.REDO, Icons.REMOVE, Icons.ADD, Icons.LAYERS, Icons.VISIBLE, Icons.RESET, Icons.DELETE, Icons.GRID, Icons.CHECK};
+        String[] names = {"undo", "redo", "smaller", "larger", "opacity", "visible", "reset", "reset_all", "arrange", "done"};
         Runnable[] actions = {this::undo, this::redo, () -> this.scale(-0.1F), () -> this.scale(0.1F), this::cycleOpacity, this::toggleVisible,
-            this::resetSelected, this::resetAll, this::onClose};
+            this::resetSelected, this::resetAll, this::arrange, this::onClose};
         int x = this.width / 2 - (icons.length * 24 - 4) / 2;
         for (int i = 0; i < icons.length; i++) {
             this.addRenderableWidget(new IconButton(x + i * 24, 14, 20, icons[i], Component.translatable("aurora.hud_editor." + names[i]), actions[i]));
@@ -126,6 +129,45 @@ public final class HudEditorScreen extends Screen implements OwnSurface {
         layout().clear();
     }
 
+    private static final String[] ARRANGEMENTS = {"standard", "compact", "corner", "spread"};
+    private int arrangement;
+    private double arrangedAt = -10.0;
+
+    /** Steps through ready-made arrangements of the main group. Information pills stay where they are; undo works as usual. */
+    private void arrange() {
+        this.remember();
+        this.arrangement = (this.arrangement + 1) % ARRANGEMENTS.length;
+        this.arrangedAt = Clock.now();
+        String kind = ARRANGEMENTS[this.arrangement];
+        List<String> group = List.of("hotbar", "experience", "health", "food", "armor", "air");
+        group.forEach(layout()::remove);
+        HudLayout.Bounds bar = HudLayout.known().get("hotbar");
+        if (kind.equals("standard") || bar == null) {
+            return;
+        }
+        float cx = bar.x() + bar.w() * 0.5F, floor = bar.y() + bar.h();
+        for (String id : group) {
+            HudLayout.Bounds b = HudLayout.known().get(id);
+            if (b == null) {
+                continue;
+            }
+            AuroraConfig.Placement p = this.edit(id);
+            switch (kind) {
+                case "compact" -> {
+                    p.scale = 0.8F;
+                    p.x = (cx + (b.x() - cx) * 0.8F) - b.x();
+                    p.y = (floor + (b.y() - floor) * 0.8F) - b.y();
+                }
+                case "corner" -> p.x = 8.0F - bar.x();
+                default -> {
+                    boolean left = id.equals("health") || id.equals("armor"), right = id.equals("food") || id.equals("air");
+                    p.x = left ? 8.0F - b.x() : right ? this.width - 8.0F - b.w() - b.x() : 0.0F;
+                    p.y = left || right ? this.height - 8.0F - b.h() - (id.equals("armor") || id.equals("air") ? 12.0F : 0.0F) - b.y() : 0.0F;
+                }
+            }
+        }
+    }
+
     private static HudLayout.Bounds placed(String id) {
         HudLayout.Bounds b = HudLayout.known().get(id);
         AuroraConfig.Placement p = HudLayout.placement(id);
@@ -200,7 +242,7 @@ public final class HudEditorScreen extends Screen implements OwnSurface {
         float best = SNAP;
         float result = at;
         float guide = Float.NaN;
-        java.util.List<Float> lines = new java.util.ArrayList<>(java.util.List.of(6.0F, room * 0.5F, room - 6.0F));
+        List<Float> lines = new ArrayList<>(List.of(6.0F, room * 0.5F, room - 6.0F));
         for (String id : HudLayout.known().keySet()) {
             if (!id.equals(this.selected) && shown(id)) {
                 HudLayout.Bounds b = placed(id);
@@ -299,9 +341,10 @@ public final class HudEditorScreen extends Screen implements OwnSurface {
             Draw.fill(g, 0, this.guideY - 0.25F, this.width, 0.5F, 0, t.accentText());
         }
         g.nextStratum();
-        float w = 9 * 24 + 12;
+        float w = 10 * 24 + 12;
         Draw.panel(g, (this.width - w) * 0.5F, 8, w, BAR + 20, 12);
-        Component label = Draw.styled(this.selected == null ? Component.translatable("aurora.hud_editor.hint") : this.describe(this.selected), Draw.Type.CAPTION);
+        Component label = Draw.styled(Clock.now() - this.arrangedAt < 2.0 ? Component.translatable("aurora.hud_editor.arrange." + ARRANGEMENTS[this.arrangement])
+            : this.selected == null ? Component.translatable("aurora.hud_editor.hint") : this.describe(this.selected), Draw.Type.CAPTION);
         Draw.textCentered(g, label, this.width * 0.5F, 41, t.textDim());
         super.extractRenderState(g/*+mouse*/);
     }

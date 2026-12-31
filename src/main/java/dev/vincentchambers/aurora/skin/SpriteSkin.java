@@ -119,8 +119,7 @@ public final class SpriteSkin {
         }
         // The sprite carries a 9 unit margin around the padded content.
         float px = x + 7.0F, py = y + 7.0F, pw = w - 14.0F, ph = h - 14.0F;
-        Draw.shadow(g, px, py + 1, pw, ph, 6, 6, 0.45F);
-        Draw.glass(g, px, py, pw, ph, 6, Draw.theme().surface(), Draw.theme().glassTooltip());
+        Tooltips.surface(g, px, py, pw, ph);
         return true;
     }
 

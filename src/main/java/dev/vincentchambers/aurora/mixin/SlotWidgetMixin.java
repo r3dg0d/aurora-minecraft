@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Tween;
 import dev.vincentchambers.aurora.skin.ContainerSkin;
+import dev.vincentchambers.aurora.skin.SlotFx;
 import dev.vincentchambers.aurora.skin.Widgets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -41,7 +42,13 @@ abstract class SlotWidgetMixin extends AbstractWidget {
             if (!lit && glow > 0.01F) {
                 Widgets.slotHighlight(g, this.getX(), this.getY(), 18.0F, glow * 0.6F);
             }
+            SlotFx.begin(g, this.slot, this.getX() + 1, this.getY() + 1, lit);
         }
+    }
+
+    @Inject(method = "extractWidgetRenderState", at = @At("RETURN"))
+    private void aurora$drawn(CallbackInfo ci) {
+        SlotFx.end();
     }
 }
 //#endif

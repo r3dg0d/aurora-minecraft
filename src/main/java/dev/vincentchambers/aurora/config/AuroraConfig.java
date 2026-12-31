@@ -97,7 +97,11 @@ public final class AuroraConfig {
         public boolean custom = true;
         /** aurora, classic, minimal, immersive */
         public String style = "aurora";
-        public boolean numbers = false;
+        /** continuous, segmented, numeric, hybrid, original */
+        public String gauges = "continuous";
+        /** The chosen hotbar item stands forward, like an icon in a dock. */
+        public boolean magnify = true;
+        public boolean rarity = true;
         public Map<String, Placement> layout = new LinkedHashMap<>();
     }
 
@@ -123,11 +127,20 @@ public final class AuroraConfig {
     public static final class Inventory {
         public boolean custom = true;
         public boolean blurWorld = true;
+        /** Lift, pop and travel of items. Visual only. */
+        public boolean motion = true;
+        public boolean rarity = true;
+        public boolean tooltips = true;
     }
 
     public static final class Chat {
         public boolean custom = true;
         public boolean animateMessages = true;
+        /** inir, minimal, terminal, messaging, classic */
+        public String style = "inir";
+        public float opacity = 1.0F;
+        public boolean timestamps = false;
+        public boolean avatars = true;
     }
 
     public static final class World {

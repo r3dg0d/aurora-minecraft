@@ -1,14 +1,28 @@
 package dev.vincentchambers.aurora.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import dev.vincentchambers.aurora.Aurora;
+import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.render.GuiGraphicsAccess;
 import dev.vincentchambers.aurora.skin.ContainerSkin;
+import dev.vincentchambers.aurora.skin.SlotFx;
 import dev.vincentchambers.aurora.skin.SpriteSkin;
+import dev.vincentchambers.aurora.skin.Tooltips;
+import java.util.List;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -65,6 +79,55 @@ abstract class GuiGraphicsMixin implements GuiGraphicsAccess {
             ci.cancel();
         }
     }
+
+    @WrapMethod(method = "item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V")
+    private void aurora$lift(@Nullable LivingEntity owner, @Nullable Level level, ItemStack stack, int x, int y, int seed, Operation<Void> original) {
+        float scale = SlotFx.scale();
+        if (scale == 1.0F) {
+            original.call(owner, level, stack, x, y, seed);
+            return;
+        }
+        GuiGraphicsExtractor self = (GuiGraphicsExtractor) (Object) this;
+        self.pose().pushMatrix();
+        self.pose().translate(x + 8, y + 8).scale(scale).translate(-x - 8, -y - 8);
+        original.call(owner, level, stack, x, y, seed);
+        self.pose().popMatrix();
+    }
+
+    @Inject(method = "itemBar", at = @At("HEAD"), cancellable = true)
+    private void aurora$durability(ItemStack stack, int x, int y, CallbackInfo ci) {
+        if (Aurora.enabled() && AuroraConfig.get().inventory.custom) {
+            if (stack.isBarVisible()) {
+                SlotFx.bar((GuiGraphicsExtractor) (Object) this, stack, x, y);
+            }
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "itemCount", at = @At("HEAD"), cancellable = true)
+    private void aurora$count(Font font, ItemStack stack, int x, int y, @Nullable String text, CallbackInfo ci) {
+        if (Aurora.enabled() && AuroraConfig.get().inventory.custom) {
+            if (stack.getCount() != 1 || text != null) {
+                GuiGraphicsExtractor self = (GuiGraphicsExtractor) (Object) this;
+                Component label = Draw.styled(text == null ? Integer.toString(stack.getCount()) : text, Draw.Type.LABEL);
+                Draw.textRight(self, label, x + 17.5F, y + 9.0F, 0xE0000000);
+                Draw.textRight(self, label, x + 17.0F, y + 8.5F, 0xFFFFFFFF);
+            }
+            ci.cancel();
+        }
+    }
+
+    //#if MC >= 26.4
+    @WrapMethod(method = "tooltip")
+    private void aurora$tooltip(Font font, List<ClientTooltipComponent> parts, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier style, int width, Operation<Void> original) {
+        Draw.withAlpha(Tooltips.presence(), () -> original.call(font, parts, x, y, positioner, style, width));
+    }
+    //#else
+    //$$ @WrapMethod(method = "tooltip")
+    //$$ private void aurora$tooltip(Font font, List<ClientTooltipComponent> parts, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier style, Operation<Void> original) {
+    //$$     Draw.withAlpha(Tooltips.presence(), () -> original.call(font, parts, x, y, positioner, style));
+    //$$ }
+    //#endif
 
     @ModifyVariable(method = "innerFill", at = @At("HEAD"), argsOnly = true, ordinal = 4)
     private int aurora$fadeFill(int color) {

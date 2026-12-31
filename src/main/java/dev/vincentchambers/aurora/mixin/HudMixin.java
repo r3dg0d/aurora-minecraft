@@ -3,6 +3,7 @@ package dev.vincentchambers.aurora.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.hud.HudEditorScreen;
 import dev.vincentchambers.aurora.hud.HudLayout;
 import dev.vincentchambers.aurora.hud.HudWidgets;
@@ -14,14 +15,17 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import dev.vincentchambers.aurora.hud.HudRenderer;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -76,16 +80,35 @@ abstract class HudMixin {
         int y = g.guiHeight() - 19;
         boolean indicator = this.minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR && this.minecraft.player != null;
         float attack = indicator ? this.minecraft.player.getAttackStrengthScale(0.0F) : 1.0F;
-        HudRenderer.hotbar(g, player.getInventory().getSelectedSlot(), !offhand.isEmpty() && left, !offhand.isEmpty() && !left, attack, () -> {
-            int seed = 1;
-            for (int i = 0; i < 9; i++) {
-                this.extractSlot(g, cx - 88 + i * 20, y/*+time*/, player, player.getInventory().getItem(i), seed++);
+        Rarity[] rarities = new Rarity[9];
+        for (int i = 0; i < 9 && AuroraConfig.get().hud.rarity; i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            rarities[i] = stack.isEmpty() ? null : stack.getRarity();
+        }
+        HudRenderer.hotbar(g, player.getInventory().getSelectedSlot(), !offhand.isEmpty() && left, !offhand.isEmpty() && !left, attack, i -> {
+            if (i < 9) {
+                this.extractSlot(g, cx - 88 + i * 20, y/*+time*/, player, player.getInventory().getItem(i), i + 1);
+            } else if (!offhand.isEmpty()) {
+                this.extractSlot(g, left ? cx - 117 : cx + 101, y/*+time*/, player, offhand, 10);
             }
-            if (!offhand.isEmpty()) {
-                this.extractSlot(g, left ? cx - 117 : cx + 101, y/*+time*/, player, offhand, seed);
-            }
-        });
+        }, rarities);
         ci.cancel();
+    }
+
+    /** The name of the item just chosen, on its own small plate. */
+    @WrapOperation(method = "extractSelectedItemName", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V"))
+    private void aurora$itemName(GuiGraphicsExtractor g, Font font, Component name, int x, int y, int width, int color, Operation<Void> original) {
+        if (!HudRenderer.active()) {
+            original.call(g, font, name, x, y, width, color);
+            return;
+        }
+        Component label = Draw.styled(name, Draw.Type.LABEL);
+        float w = Draw.width(label) + 14, left = (g.guiWidth() - w) * 0.5F;
+        Draw.withAlpha((color >>> 24) / 255.0F, () -> {
+            Draw.glass(g, left, y - 3.5F, w, 15, 7.5F, Draw.theme().base(), Draw.theme().glassCard());
+            Draw.text(g, label, left + 7, y, 0xFF000000 | color);
+        });
     }
 
     @Inject(method = "extractHearts", at = @At("HEAD"), cancellable = true)

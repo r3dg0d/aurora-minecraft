@@ -104,13 +104,22 @@ final class SettingsModel {
                         mc.gui.setScreen(new HudEditorScreen(mc.gui.screen()));
                     }
                 }),
-                new Setting.Toggle("numbers", () -> c().hud.numbers, v -> c().hud.numbers = v, D.hud.numbers))),
+                choice("gauges", () -> c().hud.gauges, v -> c().hud.gauges = v, D.hud.gauges, "gauges", "continuous", "segmented", "numeric", "hybrid", "original"),
+                new Setting.Toggle("magnify", () -> c().hud.magnify, v -> c().hud.magnify = v, D.hud.magnify),
+                new Setting.Toggle("hud_rarity", () -> c().hud.rarity, v -> c().hud.rarity = v, D.hud.rarity))),
             new Category("inventory", Icons.INVENTORY, List.of(
                 new Setting.Toggle("inventory", () -> c().inventory.custom, v -> c().inventory.custom = v, D.inventory.custom),
-                new Setting.Toggle("blur_world", () -> c().inventory.blurWorld, v -> c().inventory.blurWorld = v, D.inventory.blurWorld))),
+                new Setting.Toggle("blur_world", () -> c().inventory.blurWorld, v -> c().inventory.blurWorld = v, D.inventory.blurWorld),
+                new Setting.Toggle("item_motion", () -> c().inventory.motion, v -> c().inventory.motion = v, D.inventory.motion),
+                new Setting.Toggle("rarity", () -> c().inventory.rarity, v -> c().inventory.rarity = v, D.inventory.rarity),
+                new Setting.Toggle("tooltips", () -> c().inventory.tooltips, v -> c().inventory.tooltips = v, D.inventory.tooltips))),
             new Category("chat", Icons.CHAT, List.of(
                 new Setting.Toggle("chat", () -> c().chat.custom, v -> c().chat.custom = v, D.chat.custom),
-                new Setting.Toggle("chat_motion", () -> c().chat.animateMessages, v -> c().chat.animateMessages = v, D.chat.animateMessages))),
+                new Setting.Toggle("chat_motion", () -> c().chat.animateMessages, v -> c().chat.animateMessages = v, D.chat.animateMessages),
+                choice("chat_style", () -> c().chat.style, v -> c().chat.style = v, D.chat.style, "chat_style", "inir", "minimal", "terminal", "messaging", "classic"),
+                new Setting.Slider("chat_opacity", () -> c().chat.opacity, v -> c().chat.opacity = v, D.chat.opacity, 0.2F, 1.0F, 0.05F, PERCENT),
+                new Setting.Toggle("avatars", () -> c().chat.avatars, v -> c().chat.avatars = v, D.chat.avatars),
+                new Setting.Toggle("timestamps", () -> c().chat.timestamps, v -> c().chat.timestamps = v, D.chat.timestamps))),
             new Category("world", Icons.LANDSCAPE, List.of(
                 choice("auroras", () -> c().world.auroras, v -> c().world.auroras = v, D.world.auroras, "auroras", "off", "rare", "natural", "frequent", "always", "cinematic"),
                 new Setting.Slider("aurora_intensity", () -> c().world.auroraIntensity, v -> c().world.auroraIntensity = v, D.world.auroraIntensity, 0.1F, 1.5F, 0.05F, PERCENT),
