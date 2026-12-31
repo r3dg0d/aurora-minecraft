@@ -6,7 +6,9 @@ import dev.vincentchambers.aurora.config.ConfigIO;
 import dev.vincentchambers.aurora.config.Materials;
 import dev.vincentchambers.aurora.config.Presets;
 import dev.vincentchambers.aurora.hud.HudEditorScreen;
+import dev.vincentchambers.aurora.photo.PhotoScreen;
 import dev.vincentchambers.aurora.theme.Themes;
+import dev.vincentchambers.aurora.theme.editor.ThemeEditorScreen;
 import dev.vincentchambers.aurora.ui.Icons;
 import java.io.IOException;
 import java.util.List;
@@ -62,7 +64,8 @@ final class SettingsModel {
                         Aurora.LOGGER.warn("Could not export the theme", e);
                     }
                 }),
-                new Setting.Action("theme_reload", Icons.REFRESH, Themes::reload))),
+                new Setting.Action("theme_reload", Icons.REFRESH, Themes::reload),
+                new Setting.Action("theme_editor", Icons.EDIT, () -> Minecraft.getInstance().gui.setScreen(new ThemeEditorScreen(Minecraft.getInstance().gui.screen()))))),
             new Category("glass", Icons.BLUR, List.of(
                 new Setting.Choice("material", Materials::current, Materials::apply, "inir", Materials::ids, named("material")),
                 new Setting.Toggle("blur", () -> c().glass.blur, v -> c().glass.blur = v, D.glass.blur),
@@ -132,7 +135,13 @@ final class SettingsModel {
                 new Setting.Slider("bloom", () -> c().world.bloom, v -> c().world.bloom = v, D.world.bloom, 0, 1, 0.05F, PERCENT),
                 new Setting.Slider("contrast", () -> c().world.contrast, v -> c().world.contrast = v, D.world.contrast, 0, 1, 0.05F, PERCENT),
                 new Setting.Slider("vibrance", () -> c().world.vibrance, v -> c().world.vibrance = v, D.world.vibrance, 0, 1, 0.05F, PERCENT),
-                new Setting.Slider("vignette", () -> c().world.vignette, v -> c().world.vignette = v, D.world.vignette, 0, 1, 0.05F, PERCENT))),
+                new Setting.Slider("vignette", () -> c().world.vignette, v -> c().world.vignette = v, D.world.vignette, 0, 1, 0.05F, PERCENT),
+                new Setting.Action("photo_mode", Icons.CAMERA, () -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.level != null) {
+                        mc.gui.setScreen(new PhotoScreen(mc.gui.screen()));
+                    }
+                }))),
             new Category("accessibility", Icons.ACCESSIBILITY, List.of(
                 new Setting.Toggle("contrast_theme", () -> c().theme.id.equals("high_contrast"), v -> c().theme.id = v ? "high_contrast" : D.theme.id, false),
                 new Setting.Toggle("still", () -> c().motion.reduced, v -> c().motion.reduced = v, D.motion.reduced),

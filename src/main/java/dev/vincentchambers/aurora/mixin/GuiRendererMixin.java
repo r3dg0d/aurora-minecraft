@@ -3,6 +3,7 @@ package dev.vincentchambers.aurora.mixin;
 import dev.vincentchambers.aurora.render.BlurEngine;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.render.MenuSky;
+import dev.vincentchambers.aurora.render.PhotoLens;
 import dev.vincentchambers.aurora.render.WorldGrade;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ abstract class GuiRendererMixin {
         RenderTarget scene = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (Minecraft.getInstance().level != null) {
             WorldGrade.render(scene);
+            PhotoLens.render(scene);
         }
         MenuSky.render(scene);
         BlurEngine.capture(scene);

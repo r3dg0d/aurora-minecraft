@@ -3,6 +3,7 @@ package dev.vincentchambers.aurora.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.config.AuroraConfig;
+import dev.vincentchambers.aurora.photo.PhotoScreen;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.screen.MenuFlow;
 import dev.vincentchambers.aurora.settings.SettingsScreen;
@@ -62,6 +63,8 @@ abstract class PauseScreenMixin extends Screen {
             List.copyOf(this.children()).stream().filter(StringWidget.class::isInstance).forEach(this::removeWidget);
             this.addRenderableWidget(new IconButton(0, 0, 20, Icons.PALETTE, Component.translatable("aurora.settings.title"),
                 () -> this.minecraft.gui.setScreen(new SettingsScreen(this))));
+            this.addRenderableWidget(new IconButton(0, 0, 20, Icons.CAMERA, Component.translatable("aurora.photo.title"),
+                () -> this.minecraft.gui.setScreen(new PhotoScreen(this))));
         }
     }
 

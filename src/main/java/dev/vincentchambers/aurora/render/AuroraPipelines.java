@@ -57,6 +57,8 @@ public final class AuroraPipelines {
     static final RenderPipeline SKY_AURORA_COMPOSITE = textures(fullscreen("sky_aurora_composite"), "InSampler").withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE)).build();
     static final RenderPipeline BLOOM_BRIGHT = textures(fullscreen("bloom_bright"), "InSampler").build();
     static final RenderPipeline GRADE = textures(fullscreen("grade"), "Sampler0", "Sampler1").build();
+    static final RenderPipeline PHOTO_FOCUS = textures(fullscreen("photo_focus"), "Sampler0", "Sampler1").build();
+    static final RenderPipeline PHOTO_GRADE = textures(fullscreen("photo_grade"), "Sampler0", "Sampler1").build();
 
     private AuroraPipelines() {
     }

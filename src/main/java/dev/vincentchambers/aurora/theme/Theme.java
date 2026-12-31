@@ -34,8 +34,29 @@ public record Theme(
     float glassPanel,
     float glassCard,
     float glassPopup,
-    float glassTooltip
+    float glassTooltip,
+    /** Lower end of the panel gradient. Equal to {@code base} for flat glass. */
+    int baseEnd
 ) {
+    public Theme {
+        // The glass treats a surface as either dark or light, and text runs across all of it, so the far end may only go as far as both allow.
+        int wanted = baseEnd;
+        for (int i = 1; i <= 20 && (Colors.contrast(text, baseEnd) < 4.5 || bright(baseEnd) != bright(base)); i++) {
+            baseEnd = i == 20 ? base : Colors.mix(wanted, base, i / 20.0F);
+        }
+    }
+
+    private static boolean bright(int c) {
+        return 0.2126F * (c >> 16 & 0xFF) + 0.7152F * (c >> 8 & 0xFF) + 0.0722F * (c & 0xFF) >= 127.5F;
+    }
+
+    public Theme(String id, String name, boolean dark, int base, int surface, int surfaceHigh, int surfaceHighest, int text, int textDim, int textDisabled, int outline,
+        int primary, int onPrimary, int primaryContainer, int onPrimaryContainer, int secondary, int tertiary, int success, int warning, int error, int shadow,
+        float glassPanel, float glassCard, float glassPopup, float glassTooltip) {
+        this(id, name, dark, base, surface, surfaceHigh, surfaceHighest, text, textDim, textDisabled, outline, primary, onPrimary, primaryContainer, onPrimaryContainer,
+            secondary, tertiary, success, warning, error, shadow, glassPanel, glassCard, glassPopup, glassTooltip, base);
+    }
+
     public static final Theme AURORA_DARK = new Theme("aurora_dark", "Aurora", true,
         0xFF0B0E14, 0xFF121721, 0xFF191F2B, 0xFF222A38, 0xFFE5EAF4, 0xFFA7B1C5, 0xFF626D83, 0xFF3A4458,
         0xFF9EC8FF, 0xFF08111F, 0xFF23405F, 0xFFD3E5FF, 0xFFB9ACFF, 0xFF82D9D1, 0xFF8BD5A5, 0xFFF1C980, 0xFFF28B95, 0xFF000000,
@@ -63,14 +84,14 @@ public record Theme(
             this.textDisabled, this.outline, accent, Colors.readableOn(accent),
             Colors.fromOklch(this.dark ? 0.36 : 0.9, chroma * 0.6, hue), Colors.fromOklch(this.dark ? 0.92 : 0.3, chroma * 0.4, hue),
             Colors.fromOklch(this.dark ? 0.80 : 0.45, chroma * 0.8, hue + 0.9), Colors.fromOklch(this.dark ? 0.82 : 0.45, chroma * 0.7, hue - 0.9),
-            this.success, this.warning, this.error, this.shadow, this.glassPanel, this.glassCard, this.glassPopup, this.glassTooltip);
+            this.success, this.warning, this.error, this.shadow, this.glassPanel, this.glassCard, this.glassPopup, this.glassTooltip, this.baseEnd);
     }
 
     public Theme withGlassScale(float factor) {
         return new Theme(this.id, this.name, this.dark, this.base, this.surface, this.surfaceHigh, this.surfaceHighest, this.text, this.textDim,
             this.textDisabled, this.outline, this.primary, this.onPrimary, this.primaryContainer, this.onPrimaryContainer, this.secondary,
             this.tertiary, this.success, this.warning, this.error, this.shadow,
-            unit(this.glassPanel * factor), unit(this.glassCard * factor), unit(this.glassPopup * factor), unit(this.glassTooltip * factor));
+            unit(this.glassPanel * factor), unit(this.glassCard * factor), unit(this.glassPopup * factor), unit(this.glassTooltip * factor), this.baseEnd);
     }
 
     private static float unit(float v) {
@@ -82,9 +103,11 @@ public record Theme(
         return Colors.contrast(this.primary, this.base) >= 4.5 ? this.primary : this.secondary;
     }
 
-    private Map<String, Integer> colors() {
+    /** Every colour role by its file name, in reading order. */
+    public Map<String, Integer> colors() {
         Map<String, Integer> m = new LinkedHashMap<>();
         m.put("base", this.base);
+        m.put("base_end", this.baseEnd);
         m.put("surface", this.surface);
         m.put("surface_high", this.surfaceHigh);
         m.put("surface_highest", this.surfaceHighest);
@@ -130,11 +153,14 @@ public record Theme(
         JsonObject g = json.has("glass") ? json.getAsJsonObject("glass") : new JsonObject();
         Map<String, Integer> v = d.colors();
         v.replaceAll((k, fallback) -> c.has(k) ? Integer.valueOf(Colors.parse(c.get(k).getAsString())) : fallback);
+        if (!c.has("base_end")) {
+            v.put("base_end", v.get("base"));
+        }
         return new Theme(id, json.has("name") ? json.get("name").getAsString() : id, dark,
             v.get("base"), v.get("surface"), v.get("surface_high"), v.get("surface_highest"), v.get("text"), v.get("text_dim"), v.get("text_disabled"),
             v.get("outline"), v.get("primary"), v.get("on_primary"), v.get("primary_container"), v.get("on_primary_container"), v.get("secondary"),
             v.get("tertiary"), v.get("success"), v.get("warning"), v.get("error"), v.get("shadow"),
-            glass(g, "panel", d.glassPanel), glass(g, "card", d.glassCard), glass(g, "popup", d.glassPopup), glass(g, "tooltip", d.glassTooltip));
+            glass(g, "panel", d.glassPanel), glass(g, "card", d.glassCard), glass(g, "popup", d.glassPopup), glass(g, "tooltip", d.glassTooltip), v.get("base_end"));
     }
 
     private static float glass(JsonObject g, String key, float fallback) {

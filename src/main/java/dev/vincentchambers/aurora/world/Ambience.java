@@ -39,7 +39,7 @@ public final class Ambience {
             int alive = AmbientParticle.alive;
             AmbientParticle.alive = 0;
             AuroraConfig.World cfg = AuroraConfig.get().world;
-            if (mc.level == null || mc.player == null || mc.isPaused()) {
+            if (mc.level == null || mc.player == null || mc.isPaused() || !mc.level.tickRateManager().runsNormally()) {
                 AmbientParticle.alive = alive;
                 return;
             }

@@ -35,4 +35,12 @@ final class Skin {
     static void hudEditor(Minecraft mc) {
         mc.gui.setScreen(new HudEditorScreen(null));
     }
+
+    static void photo(Minecraft mc) {
+        mc.gui.setScreen(new dev.vincentchambers.aurora.photo.PhotoScreen(null));
+    }
+
+    static void themeEditor(Minecraft mc) {
+        mc.gui.setScreen(new dev.vincentchambers.aurora.theme.editor.ThemeEditorScreen(mc.gui.screen()));
+    }
 }

@@ -60,11 +60,13 @@ public final class WorldGrade {
             }
         }
         copy = Gpu.target("grade copy", w, h);
+        // An enlarged photo keeps the window's glow size, so it looks like what was on screen.
+        int by = 4 * PhotoCapture.scale();
         for (int i = 0; i < LEVELS.length; i++) {
-            LEVELS[i] = Gpu.target("grade bright" + i, w >> i + 2, h >> i + 2);
+            LEVELS[i] = Gpu.target("grade bright" + i, w / by >> i, h / by >> i);
         }
-        bloomMid = Gpu.target("grade mid", w >> 3, h >> 3);
-        bloom = Gpu.target("grade bloom", w >> 2, h >> 2);
+        bloomMid = Gpu.target("grade mid", w / by >> 1, h / by >> 1);
+        bloom = Gpu.target("grade bloom", w / by, h / by);
     }
 
     private static void filter(RenderPipeline pipeline, GpuTextureView source, RenderTarget destination) {
