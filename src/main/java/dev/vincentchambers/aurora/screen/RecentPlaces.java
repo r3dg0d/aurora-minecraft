@@ -30,7 +30,11 @@ public final class RecentPlaces {
     public record Place(String name, long lastPlayed, boolean world, @Nullable Identifier icon, Runnable open) {
     }
 
+    /** Keeps these icons apart from the ones the game's own lists load and release. */
+    private static final String OWN = "aurora-recent-";
+    private static final long LINGER = 600_000_000L;
     private static final Map<String, FaviconTexture> ICONS = new HashMap<>();
+    private static long releaseAt;
     private static @Nullable CompletableFuture<List<LevelSummary>> loading;
     private static List<LevelSummary> worlds = List.of();
     private static List<ServerData> servers = List.of();
@@ -83,12 +87,12 @@ public final class RecentPlaces {
 
     private static @Nullable Identifier worldIcon(Minecraft mc, LevelSummary w) {
         Path file = w.getIcon();
-        return file == null || !Files.isRegularFile(file) ? null : icon("w" + w.getLevelId(), () -> FaviconTexture.forWorld(mc.getTextureManager(), w.getLevelId()), () -> Files.newInputStream(file));
+        return file == null || !Files.isRegularFile(file) ? null : icon("w" + w.getLevelId(), () -> FaviconTexture.forWorld(mc.getTextureManager(), OWN + w.getLevelId()), () -> Files.newInputStream(file));
     }
 
     private static @Nullable Identifier serverIcon(Minecraft mc, ServerData s) {
         byte[] bytes = s.getIconBytes();
-        return bytes == null ? null : icon("s" + s.ip, () -> FaviconTexture.forServer(mc.getTextureManager(), s.ip), () -> new java.io.ByteArrayInputStream(bytes));
+        return bytes == null ? null : icon("s" + s.ip, () -> FaviconTexture.forServer(mc.getTextureManager(), OWN + s.ip), () -> new java.io.ByteArrayInputStream(bytes));
     }
 
     private interface Opener {
@@ -96,6 +100,7 @@ public final class RecentPlaces {
     }
 
     private static @Nullable Identifier icon(String key, java.util.function.Supplier<FaviconTexture> create, Opener data) {
+        releaseAt = 0L;
         try (InputStream in = data.open()) {
             FaviconTexture texture = ICONS.get(key);
             if (texture == null) {
@@ -110,9 +115,19 @@ public final class RecentPlaces {
         }
     }
 
-    /** Icons are reread the next time the menu opens; a world may have changed its picture meanwhile. */
+    /**
+     * Lets the icons go once the menu has faded out; it is still drawn for a moment after it closes. They are read again
+     * the next time the menu opens, because a world may have changed its picture meanwhile.
+     */
     public static void release() {
-        ICONS.values().forEach(FaviconTexture::close);
-        ICONS.clear();
+        releaseAt = System.nanoTime() + LINGER;
+    }
+
+    static void frame() {
+        if (releaseAt != 0L && System.nanoTime() - releaseAt > 0L) {
+            releaseAt = 0L;
+            ICONS.values().forEach(FaviconTexture::close);
+            ICONS.clear();
+        }
     }
 }

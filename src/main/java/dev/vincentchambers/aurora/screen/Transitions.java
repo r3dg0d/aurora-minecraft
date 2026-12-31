@@ -95,6 +95,7 @@ public final class Transitions {
 
     public static void beginFrame() {
         Backdrop.beginFrame();
+        RecentPlaces.frame();
         leavingDrawn = false;
         current = null;
     }
