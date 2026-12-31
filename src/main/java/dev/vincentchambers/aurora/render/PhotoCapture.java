@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import dev.vincentchambers.aurora.Aurora;
+import dev.vincentchambers.aurora.compat.ShaderPacks;
 import dev.vincentchambers.aurora.photo.PhotoMode;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,6 +23,8 @@ public final class PhotoCapture {
     /** About 1.5 GB of graphics memory while the picture is taken. */
     private static final long MAX_PIXELS = 100_000_000L;
     private static int scale = 1;
+
+    private static final int SETTLE = 40;
 
     private PhotoCapture() {
     }
@@ -66,12 +69,16 @@ public final class PhotoCapture {
             //#else
             //$$ mc.gameRenderer.update(now, true);
             //#endif
-            mc.gameRenderer.extract(now, true);
+            // A shader pack starts afresh at a new size, and its sky, exposure and shadows take some frames to settle.
+            int frames = times > 1 && ShaderPacks.active() ? SETTLE : 1;
+            for (int i = 0; i < frames; i++) {
+                mc.gameRenderer.extract(now, true);
             //#if MC >= 26.3
-            mc.gameRenderer.renderLevel();
+                mc.gameRenderer.renderLevel();
             //#else
-            //$$ mc.gameRenderer.renderLevel(now);
+            //$$     mc.gameRenderer.renderLevel(now);
             //#endif
+            }
             WorldGrade.render(target);
             PhotoLens.render(target);
             Screenshot.takeScreenshot(target, picture -> Util.ioPool().execute(() -> {

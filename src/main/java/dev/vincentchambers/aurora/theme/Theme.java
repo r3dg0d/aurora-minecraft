@@ -38,6 +38,18 @@ public record Theme(
     /** Lower end of the panel gradient. Equal to {@code base} for flat glass. */
     int baseEnd
 ) {
+    public Theme {
+        // The glass treats a surface as either dark or light, and text runs across all of it, so the far end may only go as far as both allow.
+        int wanted = baseEnd;
+        for (int i = 1; i <= 20 && (Colors.contrast(text, baseEnd) < 4.5 || bright(baseEnd) != bright(base)); i++) {
+            baseEnd = i == 20 ? base : Colors.mix(wanted, base, i / 20.0F);
+        }
+    }
+
+    private static boolean bright(int c) {
+        return 0.2126F * (c >> 16 & 0xFF) + 0.7152F * (c >> 8 & 0xFF) + 0.0722F * (c & 0xFF) >= 127.5F;
+    }
+
     public Theme(String id, String name, boolean dark, int base, int surface, int surfaceHigh, int surfaceHighest, int text, int textDim, int textDisabled, int outline,
         int primary, int onPrimary, int primaryContainer, int onPrimaryContainer, int secondary, int tertiary, int success, int warning, int error, int shadow,
         float glassPanel, float glassCard, float glassPopup, float glassTooltip) {

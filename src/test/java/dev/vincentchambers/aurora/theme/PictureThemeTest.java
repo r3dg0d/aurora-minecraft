@@ -122,6 +122,14 @@ class PictureThemeTest {
     }
 
     @Test
+    void gradientStaysReadable() {
+        ThemeDraft d = new ThemeDraft(Theme.AURORA_DARK, new ThemeDraft.Style(true, 1, 1, true, true, 0, 1)).withColor("base_end", 0xFF5BEA37);
+        assertTrue(Colors.contrast(d.theme().text(), d.theme().baseEnd()) >= 4.5);
+        assertNotEquals(d.theme().base(), d.theme().baseEnd());
+        assertEquals(d.toText(), ThemeDraft.parse(d.toText(), d.style()).toText());
+    }
+
+    @Test
     void hsvRoundTrip() {
         Random r = new Random(3);
         for (int i = 0; i < 2000; i++) {
