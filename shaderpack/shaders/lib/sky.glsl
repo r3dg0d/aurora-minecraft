@@ -107,9 +107,9 @@ vec3 fullSky(vec3 dir, vec3 sun, int samples, float jitter) {
     vec3 q = dir * 2.2 + vec3(t, 0.0, -t);
     float warp = noise3(q * 1.3 + 9.0);
     float n = noise3(q + warp * 1.4) * 0.6 + noise3(q * 2.3 + warp) * 0.28 + noise3(q * 5.1) * 0.12;
-    float veins = pow(1.0 - abs(noise3(q * 1.7 + warp * 2.0) * 2.0 - 1.0), 7.0);
+    float veins = pow(1.0 - abs(noise3(q * 1.7 + warp * 2.0) * 2.0 - 1.0), 4.0);
     vec3 c = mix(vec3(0.006, 0.004, 0.014), vec3(0.070, 0.026, 0.125), smoothstep(0.35, 0.80, n));
-    c += vec3(0.035, 0.085, 0.110) * veins * smoothstep(0.30, 0.7, n) * 1.2;
+    c += vec3(0.035, 0.085, 0.110) * veins * smoothstep(0.30, 0.7, n) * 0.55;
     c += vec3(0.10, 0.03, 0.09) * smoothstep(0.55, 0.9, n) * 0.6;
     vec3 a = abs(dir);
     vec2 uv = (a.y > a.x && a.y > a.z ? dir.xz / a.y : a.x > a.z ? dir.zy / a.x + 7.0 : dir.xy / a.z + 13.0) * 110.0;

@@ -69,7 +69,7 @@ vec3 whole(vec3 d, vec3 sun) {
     c += mix(vec3(0.0045, 0.0062, 0.0125), vec3(0.0013, 0.0023, 0.0068), sqrt(max(d.y, 0.0)));  // airglow
     // Rain flattens everything into grey.
     vec3 grey = vec3(luma(c)) * vec3(0.80, 0.88, 1.0);
-    return mix(c, mix(grey, vec3(dayAmount(sun)) * vec3(0.15, 0.17, 0.195), 0.65) * 0.8, rainStrength * 0.92);
+    return mix(c, mix(grey, vec3(dayAmount(sun)) * vec3(0.15, 0.17, 0.195), 0.65) * 0.8, rainStrength * 0.92) + vec3(0.0030, 0.0042, 0.0070) * rainStrength;
 }
 
 void main() {
@@ -87,7 +87,7 @@ void main() {
                 float a = float(i) * 2.39996, y = sqrt((float(i) + 0.5) / 16.0), r = sqrt(1.0 - y * y);
                 c += whole(vec3(cos(a) * r, y, sin(a) * r), sun);
             }
-            c = c / 16.0 * 1.25;
+            c = c / 16.0 * (1.25 + 0.75 * exp(-sq(sun.y * 6.0)));
             c = mix(c, vec3(luma(c)) * vec3(0.90, 0.97, 1.10), 0.25);
             c += vec3(0.006, 0.009, 0.019) * smoothstep(0.1, -0.1, sun.y);
         } else if (px.x == 2) {

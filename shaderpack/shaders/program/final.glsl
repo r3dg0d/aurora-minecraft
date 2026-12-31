@@ -83,7 +83,7 @@ void main() {
     }
     if (SHARPEN > 0.0) c = clamp(c + (c - sum * 0.25) * SHARPEN * 1.4, lo - 0.02, hi + 0.02);
     float l = luma(c);
-    c = max(mix(vec3(l), c, SATURATION * 1.02), 0.0);
+    c = max(mix(vec3(l), c, SATURATION * (1.02 - 0.20 * smoothstep(0.30, 0.85, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))))), 0.0);
     vec2 v = uv - 0.5;
     c *= 1.0 - VIGNETTE * smoothstep(0.15, 0.65, dot(v, v) * 1.3);
     color = vec4(c + (hash12(gl_FragCoord.xy + float(frameCounter % 64)) - 0.5) / 255.0, 1.0);

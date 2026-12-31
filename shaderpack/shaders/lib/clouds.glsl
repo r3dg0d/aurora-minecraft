@@ -60,6 +60,7 @@ vec4 marchClouds(vec3 dir, vec3 sun, float limit, int steps, float jitter) {
         float h = (p.y - CLOUD_BASE) / (CLOUD_TOP - CLOUD_BASE);
         // Two octaves of extinction stand in for light scattered more than once.
         float lit = exp(-depth * 1.15) + 0.34 * exp(-depth * 0.30);
+        lit = mix(lit, 0.45, 0.85 * rainStrength); // no silver edges under an overcast sky
         float powder = 1.0 - 0.55 * exp(-d * 5.0);
         vec3 c = direct * lit * phase * powder * 1.15 + ambient * (0.34 + 0.50 * h) + vec3(0.7, 0.8, 1.0) * bolt * 1.5 * exp(-sq(length(p.xz - cameraPosition.xz - lightningBoltPosition.xz) * 0.004));
         float a = 1.0 - exp(-d * stride * 0.050);

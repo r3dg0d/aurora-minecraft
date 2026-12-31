@@ -118,11 +118,11 @@ void main() {
         vec3 floor_ = playerFromView(viewFromDepth(screen, texture(depthtex1, screen).r));
         float shallow = max(player.y - floor_.y, 0.0);
         vec2 p = (player + cameraPosition).xz;
-        float t = frameTimeCounter * WAVE_SPEED, lace = noise2(p * 2.3 + vec2(t * 0.25, 0.0)) * 0.6 + noise2(p * 5.9 - vec2(0.0, t * 0.35)) * 0.4;
+        float t = frameTimeCounter * WAVE_SPEED, lace = noise2(p * 3.1 + vec2(t * 0.25, 0.0)) * 0.5 + noise2(p * 8.3 - vec2(0.0, t * 0.35)) * 0.5;
         // Waves run up the shore, leaving lace behind.
         float run = 0.5 + 0.5 * sin(shallow * 5.0 - t * 1.4 + noise2(p * 0.4) * 5.0);
-        float foam = smoothstep(0.62, 0.10, shallow) * smoothstep(0.50, 0.74, lace + run * 0.22) * smoothstep(40.0, 18.0, dist);
-        c = mix(c, vec3(0.80) * (ambientLight(vec3(0, 1, 0), lm) + lampLight(player, flat_, lm.x) + sunIn * 0.8), foam * 0.62);
+        float foam = smoothstep(0.75, 0.05, shallow) * smoothstep(0.46, 0.86, lace + run * 0.20) * smoothstep(40.0, 18.0, dist);
+        c = mix(c, vec3(0.80) * (ambientLight(vec3(0, 1, 0), lm) + lampLight(player, flat_, lm.x) + sunIn * 0.8), foam * 0.55);
     }
 #endif
 

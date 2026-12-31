@@ -19,7 +19,7 @@ void main() {
     vec3 player = playerFromView(viewFromDepth(uv, depth));
     vec3 dir = normalize(player - gbufferModelViewInverse[3].xyz);
     bool sky = depth >= 1.0;
-    cloud = marchClouds(dir, sunDir(), sky ? 1e9 : length(player), CLOUD_STEPS, dither(gl_FragCoord.xy));
+    cloud = marchClouds(dir, sunDir(), sky || length(player.xz) > 0.74 * far ? 1e9 : length(player), CLOUD_STEPS, dither(gl_FragCoord.xy));
 #ifdef TAA
     vec3 was = previousScreen(dir * 2000.0, false);
     if (all(greaterThan(was.xy, vec2(0.0))) && all(lessThan(was.xy, vec2(1.0)))) {

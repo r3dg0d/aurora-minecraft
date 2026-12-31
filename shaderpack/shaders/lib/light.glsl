@@ -20,7 +20,7 @@ vec3 ambientLight(vec3 normal, vec2 lm) {
 #else
     vec3 glow = auroraGlow() * (0.6 + 0.4 * normal.y);
     vec3 bounce = directLight() * vec3(0.55, 0.52, 0.42) * 0.050 * (1.0 - normal.y * 0.6);
-    return (skyAmbient() * (0.74 + 0.26 * normal.y) + bounce + glow) * lm.y * lm.y + vec3(0.0060, 0.0068, 0.0090);
+    return (skyAmbient() * (0.74 + 0.26 * normal.y) + bounce + glow) * lm.y * lm.y + vec3(0.0130, 0.0142, 0.0175);
 #endif
 }
 

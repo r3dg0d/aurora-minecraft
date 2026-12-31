@@ -10,7 +10,7 @@ void main() { uv = gl_MultiTexCoord0.xy; gl_Position = ftransform(); }
 #include "/lib/shadow.glsl"
 #include "/lib/voxel.glsl"
 #include "/lib/light.glsl"
-uniform sampler2D colortex0, depthtex0;
+uniform sampler2D colortex0, colortex11, depthtex0;
 uniform float blindness, darknessFactor;
 in vec2 uv;
 /* RENDERTARGETS: 0 */
@@ -92,7 +92,13 @@ void main() {
         if (!sky) { // aerial perspective, and the edge of the loaded world melting into it
             float haze = 1.0 - exp(-dist * 0.00060 * FOG_DENSITY);
             float border = smoothstep(0.74, 1.0, length(player.xz) / far);
-            c = mix(c, air * mix(0.15, 1.0, open), max(haze * (0.10 + 0.90 * open), border));
+            c = mix(c, air * mix(0.15, 1.0, open), haze * (0.10 + 0.90 * open));
+            vec3 beyond = atmosphere(dir, sun);
+#if CLOUD_STEPS > 0
+            vec4 cloud = texture(colortex11, uv);
+            beyond = beyond * cloud.a + cloud.rgb;
+#endif
+            c = mix(c, beyond, border);
         }
         float amount = mistAmount(sun), reach = min(dist, 220.0);
         vec3 sum = vec3(0.0);

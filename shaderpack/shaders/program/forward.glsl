@@ -58,7 +58,7 @@ void main() {
     vec3 l = ambientLight(vec3(0, 1, 0), vec2(lm.x, max(lm.y, 0.6))) + lampLight(player, vec3(0, 1, 0), lm.x) + vec3(0.6, 0.75, 1.0) * flash(player);
     vec3 toLight = lightDir();
     l += directLight() * 0.4 * pow(max(dot(normalize(player), toLight), 0.0), 8.0);
-    color = vec4(mix(vec3(0.75, 0.85, 1.0), vec3(1.0), snow) * l * mix(1.0, 1.25, snow), c.a * mix(0.30, 0.85, snow));
+    color = vec4(mix(vec3(0.75, 0.85, 1.0), vec3(1.0), snow) * l * mix(1.0, 1.25, snow), c.a * mix(0.30, 0.85, snow) * smoothstep(0.8, 3.5, length(player)));
 #else
     vec3 n = normalize(gl_FrontFacing ? normal : -normal);
     float sss = 0.0;
