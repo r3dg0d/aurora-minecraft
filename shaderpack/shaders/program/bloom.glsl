@@ -22,10 +22,6 @@ vec3 level(float lod) {
 }
 
 void main() {
-#ifdef BLOOM_OFF
-    bloom = vec4(0.0);
-#else
     bloom = vec4(level(2.0) * 0.36 + level(3.5) * 0.28 + level(5.0) * 0.22 + level(6.2) * 0.14, 1.0);
-#endif
 }
 #endif
