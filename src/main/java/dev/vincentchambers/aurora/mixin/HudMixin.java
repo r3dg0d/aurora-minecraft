@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.mixin;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.vincentchambers.aurora.hud.HudEditorScreen;
@@ -14,8 +15,11 @@ import dev.vincentchambers.aurora.hud.HudRenderer;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -39,6 +43,11 @@ abstract class HudMixin {
 
     @Shadow
     private void extractSlot(GuiGraphicsExtractor graphics, int x, int y/*+time*/, Player player, ItemStack stack, int seed) {
+        throw new AssertionError();
+    }
+
+    @Shadow
+    private @Nullable LivingEntity getPlayerVehicleWithHealth() {
         throw new AssertionError();
     }
 
@@ -102,6 +111,30 @@ abstract class HudMixin {
             HudRenderer.armor(g, player, x, y - 9);
             ci.cancel();
         }
+    }
+
+    @Inject(method = "extractVehicleHealth", at = @At("HEAD"), cancellable = true)
+    private void aurora$vehicle(GuiGraphicsExtractor g, CallbackInfo ci) {
+        LivingEntity vehicle = HudRenderer.bars() ? this.getPlayerVehicleWithHealth() : null;
+        if (vehicle != null) {
+            HudRenderer.vehicle(g, vehicle, g.guiWidth() / 2 + 91, g.guiHeight() - 39);
+            ci.cancel();
+        }
+    }
+
+    // The bubbles' own code keeps running for its popping sounds; only what it draws is replaced.
+    @WrapOperation(method = "extractAirBubbles", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;getAirBubbleYLine(II)I"))
+    private int aurora$air(Hud self, int hearts, int line, Operation<Integer> original, GuiGraphicsExtractor g, Player player) {
+        if (HudRenderer.bars()) {
+            HudRenderer.air(g, player, g.guiWidth() / 2 + 91, g.guiHeight() - 49);
+        }
+        return original.call(self, hearts, line);
+    }
+
+    @WrapWithCondition(method = "extractAirBubbles", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    private boolean aurora$bubbles(GuiGraphicsExtractor g, GuiPipeline pipeline, Identifier sprite, int x, int y, int w, int h) {
+        return !HudRenderer.bars();
     }
 
     @WrapMethod(method = "extractEffects")

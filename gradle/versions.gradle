@@ -39,6 +39,7 @@ ext.renames = [
     ['26.2', 'net.minecraft.client.gui.Hud;', 'net.minecraft.client.gui.Gui;'],
     ['26.2', '@Mixin(Hud.class)', '@Mixin(Gui.class)'],
     ['26.2', 'net/minecraft/client/gui/Hud;', 'net/minecraft/client/gui/Gui;'],
+    ['26.2', '(Hud self, ', '(Gui self, '],
     ['26.2', 'contextualbar.ContextualBar;', 'contextualbar.ContextualBarRenderer;'],
     ['26.2', '@Mixin(ContextualBar.class)', '@Mixin(ContextualBarRenderer.class)'],
     ['26.2', 'MenuTabBar', 'TabNavigationBar'],

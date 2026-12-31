@@ -10,10 +10,12 @@ import dev.vincentchambers.aurora.core.Colors;
 import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Motion;
 import dev.vincentchambers.aurora.core.Tween;
+import dev.vincentchambers.aurora.hud.HudRenderer;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.screen.ChatStage;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,6 +28,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Chat keeps the game's own message, trust and visibility handling; this changes the surface behind it and how lines arrive. */
@@ -36,6 +39,9 @@ abstract class ChatComponentMixin {
     private List<GuiMessage.Line> trimmedMessages;
     @Shadow
     private int chatScrollbarPos;
+    @Shadow
+    @Final
+    private Minecraft minecraft;
 
     @Shadow
     private double getScale() {
@@ -79,6 +85,14 @@ abstract class ChatComponentMixin {
             // Tween durations are per unit travelled, capped at one, so any distance settles in the same time.
             this.aurora$shift.to(0.0F, 210.0F, Easing.EMPHASIZED_DECEL);
         }
+    }
+
+    /** In a narrow window the message column reaches the vitals, so the whole list (and its clickable text) rests above them. */
+    @ModifyVariable(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V",
+        at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private int aurora$clearVitals(int height) {
+        boolean meets = this.getWidth() + 12 > this.minecraft.getWindow().getGuiScaledWidth() / 2 - 91 - 24;
+        return HudRenderer.active() && meets && this.minecraft.gui.screen() == null ? height - 16 : height;
     }
 
     @WrapMethod(method = "addMessageToDisplayQueue")

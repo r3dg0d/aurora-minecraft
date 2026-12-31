@@ -15,6 +15,7 @@ import dev.vincentchambers.aurora.ui.Icons;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /** Hotbar and vitals in AURORA's own idiom. Reads game state only; every value shown is the vanilla one. */
@@ -47,6 +48,8 @@ public final class HudRenderer {
     private static final Gauge HEALTH = new Gauge();
     private static final Gauge FOOD = new Gauge();
     private static final Gauge ARMOR = new Gauge();
+    private static final Gauge MOUNT = new Gauge();
+    private static final Gauge AIR = new Gauge();
 
     private HudRenderer() {
     }
@@ -165,6 +168,19 @@ public final class HudRenderer {
         if (armor > 0) {
             HudLayout.draw(g, "armor", x, y, 88, 9, () -> gauge(g, x, y, false, ARMOR, Icons.SHIELD, Draw.theme().accentText(), Integer.toString(armor)));
         }
+    }
+
+    public static void vehicle(GuiGraphicsExtractor g, LivingEntity vehicle, int right, int y) {
+        MOUNT.update(vehicle.getHealth() / Math.max(1.0F, vehicle.getMaxHealth()));
+        int color = Colors.mix(Draw.theme().warning(), Draw.theme().error(), 0.5F);
+        HudLayout.draw(g, "food", right - 88, y, 88, 9, () -> gauge(g, right - 88, y, true, MOUNT, Icons.HEART, color, format(vehicle.getHealth())));
+    }
+
+    public static void air(GuiGraphicsExtractor g, Player player, int right, int y) {
+        float air = Math.clamp(player.getAirSupply() / (float) player.getMaxAirSupply(), 0.0F, 1.0F);
+        AIR.update(air);
+        int color = air < 0.25F ? Draw.theme().error() : Draw.theme().primary();
+        HudLayout.draw(g, "air", right - 88, y, 88, 9, () -> gauge(g, right - 88, y, true, AIR, Icons.AIR, color, Math.round(air * 100.0F) + "%"));
     }
 
     private static String format(float v) {
