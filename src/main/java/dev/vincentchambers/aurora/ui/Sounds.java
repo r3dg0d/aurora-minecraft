@@ -29,7 +29,7 @@ public final class Sounds {
             return false;
         }
         if ("aurora".equals(cfg.mode)) {
-            manager.play(SimpleSoundInstance.forUI(CLICK, 1.0F, cfg.volume));
+            manager.play(instance(CLICK, cfg.volume));
         }
         return true;
     }
@@ -37,7 +37,15 @@ public final class Sounds {
     public static void screen(boolean opening) {
         AuroraConfig.Sound cfg = AuroraConfig.get().sound;
         if (Aurora.enabled() && "aurora".equals(cfg.mode)) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(opening ? OPEN : CLOSE, 1.0F, cfg.volume * 0.6F));
+            Minecraft.getInstance().getSoundManager().play(instance(opening ? OPEN : CLOSE, cfg.volume * 0.6F));
         }
+    }
+
+    private static SimpleSoundInstance instance(Holder<SoundEvent> sound, float volume) {
+        //#if MC >= 26.4
+        return SimpleSoundInstance.forUI(sound, 1.0F, volume);
+        //#else
+        //$$ return SimpleSoundInstance.forUI(sound.value(), 1.0F, volume);
+        //#endif
     }
 }

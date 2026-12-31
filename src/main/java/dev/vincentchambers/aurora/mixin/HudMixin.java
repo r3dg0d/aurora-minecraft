@@ -7,6 +7,7 @@ import dev.vincentchambers.aurora.hud.HudLayout;
 import dev.vincentchambers.aurora.hud.HudWidgets;
 import dev.vincentchambers.aurora.render.Draw;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import dev.vincentchambers.aurora.hud.HudRenderer;
@@ -43,19 +44,19 @@ abstract class HudMixin {
 
     /** Hotbar, vitals and experience float slightly above the edge as one group. */
     @WrapMethod(method = "extractHotbarAndDecorations")
-    private void aurora$float(GuiGraphicsExtractor g, Operation<Void> original) {
+    private void aurora$float(GuiGraphicsExtractor g/*+delta*/, Operation<Void> original) {
         if (!HudRenderer.active()) {
-            original.call(g);
+            original.call(g/*+delta*/);
             return;
         }
         g.pose().pushMatrix();
         g.pose().translate(0.0F, -HudRenderer.LIFT);
-        Draw.withAlpha(HudRenderer.presence(this.getCameraPlayer(), this.minecraft.gui.screen() != null), () -> original.call(g));
+        Draw.withAlpha(HudRenderer.presence(this.getCameraPlayer(), this.minecraft.gui.screen() != null), () -> original.call(g/*+delta*/));
         g.pose().popMatrix();
     }
 
     @Inject(method = "extractItemHotbar", at = @At("HEAD"), cancellable = true)
-    private void aurora$hotbar(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$hotbar(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         Player player = this.getCameraPlayer();
         if (!HudRenderer.active() || player == null) {
             return;
@@ -104,42 +105,42 @@ abstract class HudMixin {
     }
 
     @WrapMethod(method = "extractEffects")
-    private void aurora$effects(GuiGraphicsExtractor g, Operation<Void> original) {
+    private void aurora$effects(GuiGraphicsExtractor g/*+delta*/, Operation<Void> original) {
         if (HudRenderer.active()) {
             g.pose().pushMatrix();
             g.pose().translate(-3.0F, 3.0F);
-            HudLayout.draw(g, "effects", g.guiWidth() - 100, 1, 99, 50, () -> original.call(g));
+            HudLayout.draw(g, "effects", g.guiWidth() - 100, 1, 99, 50, () -> original.call(g/*+delta*/));
             g.pose().popMatrix();
         } else {
-            original.call(g);
+            original.call(g/*+delta*/);
         }
     }
 
     @WrapMethod(method = "extractBossOverlay")
-    private void aurora$boss(GuiGraphicsExtractor g, Operation<Void> original) {
+    private void aurora$boss(GuiGraphicsExtractor g/*+delta*/, Operation<Void> original) {
         if (HudRenderer.active()) {
-            HudLayout.draw(g, "boss", g.guiWidth() / 2 - 91, 3, 182, 16, () -> original.call(g));
+            HudLayout.draw(g, "boss", g.guiWidth() / 2 - 91, 3, 182, 16, () -> original.call(g/*+delta*/));
         } else {
-            original.call(g);
+            original.call(g/*+delta*/);
         }
     }
 
     @Inject(method = "extractBossOverlay", at = @At("TAIL"))
-    private void aurora$widgets(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$widgets(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (HudRenderer.active() && !(this.minecraft.gui.screen() instanceof HudEditorScreen)) {
             HudWidgets.draw(g, this.minecraft, false);
         }
     }
 
     @WrapMethod(method = "extractScoreboardSidebar")
-    private void aurora$scoreboard(GuiGraphicsExtractor g, Operation<Void> original) {
+    private void aurora$scoreboard(GuiGraphicsExtractor g/*+delta*/, Operation<Void> original) {
         if (HudRenderer.active()) {
             g.pose().pushMatrix();
             g.pose().translate(-6.0F, 0.0F);
-            HudLayout.draw(g, "scoreboard", g.guiWidth() - 100, g.guiHeight() / 2 - 50, 100, 100, () -> original.call(g));
+            HudLayout.draw(g, "scoreboard", g.guiWidth() - 100, g.guiHeight() / 2 - 50, 100, 100, () -> original.call(g/*+delta*/));
             g.pose().popMatrix();
         } else {
-            original.call(g);
+            original.call(g/*+delta*/);
         }
     }
 

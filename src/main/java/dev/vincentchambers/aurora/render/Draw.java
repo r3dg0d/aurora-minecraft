@@ -11,6 +11,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -258,7 +259,12 @@ public final class Draw {
             return;
         }
         Style style = text.getStyle();
-        String cut = font().substrByWidth(text, Math.max(0, (int) (maxWidth - width(Component.literal("…").withStyle(style))))).getString(4096);
+        FormattedText head = font().substrByWidth(text, Math.max(0, (int) (maxWidth - width(Component.literal("…").withStyle(style)))));
+        //#if MC >= 26.4
+        String cut = head.getString(4096);
+        //#else
+        //$$ String cut = head.getString();
+        //#endif
         text(g, Component.literal(cut.stripTrailing() + "…").withStyle(style), x, y, color);
     }
 

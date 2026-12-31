@@ -53,7 +53,7 @@ final class SettingsModel {
                     Minecraft.getInstance().resizeGui();
                 }, D.general.desktopDensity),
                 new Setting.Header("theme_files"),
-                new Setting.Action("theme_folder", Icons.FOLDER, () -> com.mojang.blaze3d.Blaze3D.openPath(Themes.directory())),
+                new Setting.Action("theme_folder", Icons.FOLDER, () -> Folders.open(Themes.directory())),
                 new Setting.Action("theme_export", Icons.SAVE, () -> {
                     try {
                         Themes.export(Themes.active(), "exported");
@@ -134,7 +134,7 @@ final class SettingsModel {
                     Minecraft.getInstance().reloadResourcePacks();
                     Minecraft.getInstance().resizeGui();
                 }, D.general.enabled),
-                new Setting.Action("open_config", Icons.FOLDER, () -> com.mojang.blaze3d.Blaze3D.openPath(ConfigIO.directory())))));
+                new Setting.Action("open_config", Icons.FOLDER, () -> Folders.open(ConfigIO.directory())))));
     }
 
     static void reset(Setting s) {

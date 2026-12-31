@@ -141,9 +141,9 @@ public final class Transitions {
             GuiGraphicsExtractor quiet = new GuiGraphicsExtractor(mc, ((dev.vincentchambers.aurora.render.GuiGraphicsAccess) g).aurora$renderState(), -1000, -1000);
             quiet.pose().set(g.pose());
             Draw.withAlpha(t * t, () -> {
-                screen.extractBackground(quiet);
+                screen.extractBackground(quiet/*+away*/);
                 quiet.nextStratum();
-                screen.extractRenderState(quiet);
+                screen.extractRenderState(quiet/*+away*/);
             });
         } catch (RuntimeException e) {
             Aurora.LOGGER.debug("Skipping leave animation for {}", screen.getClass().getName(), e);

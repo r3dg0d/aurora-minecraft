@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "aurora_example",
+  "version": "1.0.0",
+  "name": "AURORA example extension",
+  "description": "Shows every part of the extension API.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "aurora": ["dev.vincentchambers.auroraexample.ExampleExtension"] },
+  "depends": { "aurora": "*" }
+}

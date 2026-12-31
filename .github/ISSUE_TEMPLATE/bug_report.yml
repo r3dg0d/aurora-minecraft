@@ -1,0 +1,22 @@
+name: Bug report
+description: Something looks wrong or does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: What you did, what you expected and what you saw. Screenshots help. }
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes: { label: Versions, placeholder: "AURORA 0.1.0, Minecraft 26.4.1, Fabric Loader 0.20.1" }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: System, placeholder: "OS, graphics card, driver version, OpenGL or Vulkan" }
+  - type: textarea
+    id: mods
+    attributes: { label: Other mods and shader packs, description: Does it still happen with only AURORA and Fabric API? }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes: { label: Log, description: "Contents of logs/latest.log. Check it for server addresses or names you want to keep private.", render: text }

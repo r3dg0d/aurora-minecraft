@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.render.Draw;
@@ -83,7 +84,7 @@ abstract class PauseScreenMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void aurora$draw(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$draw(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (!this.aurora$on()) {
             return;
         }

@@ -38,4 +38,12 @@ abstract class AbstractContainerScreenMixin implements ContainerSkin.SkinnedScre
     public int aurora$panelHeight() {
         return this.imageHeight;
     }
+    //#if MC < 26.4
+    //$$ @org.spongepowered.asm.mixin.injection.Inject(method = "extractSlot", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
+    //$$ private void aurora$slot(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.world.inventory.Slot slot, int mouseX, int mouseY, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+    //$$     if (ContainerSkin.skinned()) {
+    //$$         dev.vincentchambers.aurora.skin.Widgets.slot(g, slot.x - 1, slot.y - 1, 18.0F);
+    //$$     }
+    //$$ }
+    //#endif
 }

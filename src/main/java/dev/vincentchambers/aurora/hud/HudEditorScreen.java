@@ -8,6 +8,7 @@ import dev.vincentchambers.aurora.screen.OwnSurface;
 import dev.vincentchambers.aurora.theme.Theme;
 import dev.vincentchambers.aurora.ui.IconButton;
 import dev.vincentchambers.aurora.ui.Icons;
+import dev.vincentchambers.aurora.ui.Pointer;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
@@ -257,7 +258,7 @@ public final class HudEditorScreen extends Screen implements OwnSurface {
                 return true;
             }
         }
-        if (event.hasControlDown() && event.keycode() == 'z') {
+        if (event.hasControlDown() && isZ(event)) {
             if (event.hasShiftDown()) {
                 this.redo();
             } else {
@@ -269,15 +270,15 @@ public final class HudEditorScreen extends Screen implements OwnSurface {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g) {
+    public void extractBackground(GuiGraphicsExtractor g/*+mouse*/) {
         // The live world and HUD stay in full view.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
+    public void extractRenderState(GuiGraphicsExtractor g/*+mouse*/) {
         Theme t = Draw.theme();
         HudWidgets.draw(g, this.minecraft, true);
-        String hovered = this.dragging ? this.selected : this.at(g.mouseX(), g.mouseY());
+        String hovered = this.dragging ? this.selected : this.at(Pointer.x(), Pointer.y());
         for (String id : HudLayout.known().keySet()) {
             HudLayout.Bounds b = placed(id);
             boolean on = id.equals(this.selected);
@@ -302,7 +303,15 @@ public final class HudEditorScreen extends Screen implements OwnSurface {
         Draw.panel(g, (this.width - w) * 0.5F, 8, w, BAR + 20, 12);
         Component label = Draw.styled(this.selected == null ? Component.translatable("aurora.hud_editor.hint") : this.describe(this.selected), Draw.Type.CAPTION);
         Draw.textCentered(g, label, this.width * 0.5F, 41, t.textDim());
-        super.extractRenderState(g);
+        super.extractRenderState(g/*+mouse*/);
+    }
+
+    private static boolean isZ(KeyEvent event) {
+        //#if MC >= 26.3
+        return event.keycode() == 'z';
+        //#else
+        //$$ return event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_Z;
+        //#endif
     }
 
     private Component describe(String id) {

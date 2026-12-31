@@ -8,6 +8,7 @@ import dev.vincentchambers.aurora.skin.ButtonStyle;
 import dev.vincentchambers.aurora.skin.Widgets;
 import dev.vincentchambers.aurora.theme.Theme;
 import dev.vincentchambers.aurora.ui.Icons;
+import dev.vincentchambers.aurora.ui.Pointer;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -58,7 +59,7 @@ final class SettingRow extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g/*+mouse*/) {
         Theme t = Draw.theme();
         float x = this.getX(), y = this.getY(), w = this.getWidth(), h = this.getHeight(), cy = y + h * 0.5F;
         if (this.setting instanceof Setting.Header) {
@@ -77,7 +78,7 @@ final class SettingRow extends AbstractWidget {
         cy -= 1.0F;
         float cx = this.controlX();
         if (this.resettable()) {
-            boolean hot = this.isHovered() && this.overReset(g.mouseX());
+            boolean hot = this.isHovered() && this.overReset(Pointer.x());
             Draw.icon(g, Icons.RESET, Draw.Type.ICON_SMALL, cx - 12, cy, hot ? t.text() : Colors.alpha(t.textDim(), 0.7F));
         }
         switch (this.setting) {

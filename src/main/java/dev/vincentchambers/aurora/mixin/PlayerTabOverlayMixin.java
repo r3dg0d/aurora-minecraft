@@ -12,7 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(PlayerTabOverlay.class)
 abstract class PlayerTabOverlayMixin {
+    //#if MC >= 26.4
     @WrapOperation(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"))
+    //#else
+    //$$ @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"))
+    //#endif
     private void aurora$glass(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color, Operation<Void> original) {
         if (!HudRenderer.active()) {
             original.call(g, x0, y0, x1, y1, color);

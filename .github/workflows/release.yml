@@ -1,0 +1,21 @@
+# Prepares a release as a DRAFT and publishes nothing. It is manual, and does nothing unless the repository
+# variable RELEASES_ENABLED is set to "true". Modrinth and CurseForge uploads are deliberately not automated.
+name: Prepare release
+on:
+  workflow_dispatch:
+    inputs: { version: { description: "Version, such as 0.1.0", required: true } }
+permissions: { contents: read }
+jobs:
+  draft:
+    if: vars.RELEASES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 tools/package_release.py
+      - run: gh release create "v$VERSION" --draft --title "AURORA $VERSION" --notes-file CHANGELOG.md dist/*
+        env: { GH_TOKEN: "${{ github.token }}", VERSION: "${{ inputs.version }}" }

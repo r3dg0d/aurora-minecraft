@@ -11,3 +11,5 @@ result
 run-*/
 run/
 .vscode/
+logs/
+dist/

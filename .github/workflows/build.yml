@@ -1,0 +1,34 @@
+name: Build
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { mc: ["26.1", "26.2", "26.3", "26.4"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build -Pmc=${{ matrix.mc }} --console=plain
+      - run: python3 tools/audit.py build/${{ matrix.mc }}/libs
+      - run: cd build/${{ matrix.mc }}/libs && sha256sum *.jar | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with: { name: "aurora-mc${{ matrix.mc }}", path: "build/${{ matrix.mc }}/libs/" }
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Formatting
+        run: python3 tools/check_format.py
+      - name: Secrets, private paths and unlisted assets, including history
+        run: python3 tools/audit.py --history
+      - name: Shader pack builds reproducibly
+        run: |
+          python3 tools/build_shaderpack.py ci a && python3 tools/build_shaderpack.py ci b
+          diff -r a b

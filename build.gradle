@@ -2,8 +2,15 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-def mc = project.findProperty('minecraft_version')
-version = "${mod_version}+mc${mc}"
+apply from: 'gradle/versions.gradle'
+
+// -Pmc=26.2 builds for another Minecraft version; the default is the newest.
+def target = (project.findProperty('mc') ?: newest) as String
+def profile = profiles[target]
+if (profile == null) throw new GradleException("Unknown version ${target}; choose one of ${profiles.keySet()}")
+def mc = profile.minecraft
+layout.buildDirectory = file("build/${target}")
+version = "${mod_version}+mc${target}"
 group = project.group
 base { archivesName = 'aurora' }
 
@@ -13,6 +20,33 @@ sourceSets {
         compileClasspath += main.output + main.compileClasspath
         runtimeClasspath += main.output + main.runtimeClasspath
     }
+    // A complete extension, loaded in the development client so the documented API is known to work.
+    example {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+    dev.runtimeClasspath += example.output
+}
+
+if (target != newest) {
+    ['main', 'dev', 'example'].each { set ->
+        def from = file("src/${set}/java")
+        def to = layout.buildDirectory.dir("sources/${set}")
+        def task = tasks.register("translate${set.capitalize()}Sources") {
+            inputs.dir(from)
+            inputs.file('gradle/versions.gradle')
+            outputs.dir(to)
+            doLast {
+                delete(to)
+                from.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                    def out = new File(to.get().asFile, from.toPath().relativize(f.toPath()).toString())
+                    out.parentFile.mkdirs()
+                    out.setText(translate(f.getText('UTF-8'), target), 'UTF-8')
+                }
+            }
+        }
+        sourceSets[set].java.setSrcDirs([task])
+    }
 }
 
 loom {
@@ -20,12 +54,13 @@ loom {
     mods {
         aurora { sourceSet sourceSets.main }
         aurora_dev { sourceSet sourceSets.dev }
+        aurora_example { sourceSet sourceSets.example }
     }
     runs {
         client {
             client()
             source sourceSets.dev
-            runDir = 'run'
+            runDir = target == newest ? 'run' : "run-${target}"
             vmArgs '-Xmx2560M', '-XX:+UseCompactObjectHeaders'
         }
     }
@@ -39,10 +74,10 @@ repositories {
 }
 
 dependencies {
-    compileOnly "maven.modrinth:modmenu:${modmenu_version}"
+    compileOnly "maven.modrinth:modmenu:${profile.modmenu}"
     minecraft "com.mojang:minecraft:${mc}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${profile.api}"
     // -PwithMods=sodium,iris,... adds the named mods, at the versions in gradle.properties, to the development client only.
     (project.findProperty('withMods') ?: '').tokenize(',').each { localRuntime "maven.modrinth:${it}:${project.property('compat_' + it)}" }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
@@ -50,13 +85,21 @@ dependencies {
 }
 
 processResources {
-    def props = [version: project.version, mc: mc]
+    def props = [version: project.version, mc: profile.range, target: target]
     inputs.properties props
     filesMatching('fabric.mod.json') { expand props }
+    filesMatching('aurora.mixins.json') {
+        filter { line ->
+            if (target != newest) line = line.replaceAll('"SlotWidgetMixin", ?', '')   // slots became widgets in 26.4
+            if (target == '26.1') line = line.replace('"GuiMixin"', '"GameRendererMixin", "MinecraftScreenMixin"')
+            line
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '1000']
     options.encoding = 'UTF-8'
 }
 
@@ -68,7 +111,11 @@ java {
 
 test { useJUnitPlatform() }
 
-jar { from('LICENSE') { rename { "LICENSE_aurora" } } }
+jar {
+    from('LICENSE') { rename { 'LICENSE_aurora' } }
+    from('THIRD_PARTY_NOTICES.md')
+    from('licenses') { into 'licenses' }
+}
 
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false

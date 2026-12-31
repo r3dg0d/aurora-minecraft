@@ -1,5 +1,7 @@
 package dev.vincentchambers.aurora.mixin;
 
+//#if MC >= 26.4
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Tween;
 import dev.vincentchambers.aurora.skin.ContainerSkin;
@@ -30,7 +32,7 @@ abstract class SlotWidgetMixin extends AbstractWidget {
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
-    private void aurora$slot(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$slot(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (ContainerSkin.skinned() && this.slot.isActive()) {
             Widgets.slot(g, this.getX(), this.getY(), 18.0F);
             // The highlight itself is immediate (see SpriteSkin); this is only the afterglow on the way out.
@@ -42,3 +44,4 @@ abstract class SlotWidgetMixin extends AbstractWidget {
         }
     }
 }
+//#endif

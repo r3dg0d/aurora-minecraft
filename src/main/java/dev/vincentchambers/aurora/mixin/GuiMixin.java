@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.mixin;
 
+//#if MC >= 26.2
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -35,8 +36,8 @@ abstract class GuiMixin {
 
     @WrapOperation(method = "extractRenderState",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
-    private void aurora$screen(Screen screen, GuiGraphicsExtractor graphics, Operation<Void> original) {
-        Transitions.extractScreen(screen, graphics, () -> original.call(screen, graphics));
+    private void aurora$screen(Screen screen, GuiGraphicsExtractor graphics/*+mouse*/, Operation<Void> original) {
+        Transitions.extractScreen(screen, graphics, () -> original.call(screen, graphics/*+mouse*/));
     }
 
     @Inject(method = "extractRenderState",
@@ -55,3 +56,4 @@ abstract class GuiMixin {
         Transitions.arrivedAt(this.screen);
     }
 }
+//#endif

@@ -2,6 +2,7 @@ package dev.vincentchambers.aurora.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.render.Draw;
 import dev.vincentchambers.aurora.screen.OwnSurface;
@@ -23,7 +24,7 @@ abstract class AdvancementsScreenMixin implements OwnSurface {
     private int topPos;
 
     @Inject(method = "extractInside", at = @At("HEAD"))
-    private void aurora$panel(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$panel(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (Aurora.enabled()) {
             ContainerSkin.window(g, this.leftPos, this.topPos, 252, 140);
             Draw.fill(g, this.leftPos + 9, this.topPos + 18, 234, 113, 6, dev.vincentchambers.aurora.core.Colors.alpha(Draw.theme().base(), 0.42F));
@@ -38,7 +39,7 @@ abstract class AdvancementsScreenMixin implements OwnSurface {
     }
 
     @Inject(method = "extractWindow", at = @At("TAIL"))
-    private void aurora$end(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$end(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         ContainerSkin.begin(null);
     }
 }

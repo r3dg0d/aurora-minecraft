@@ -26,7 +26,7 @@ public final class IconButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g) {
+    protected void extractContents(GuiGraphicsExtractor g/*+mouse*/) {
         this.extractDefaultSprite(g);
         Draw.icon(g, this.icon, Draw.Type.ICON, this.getX() + this.getWidth() * 0.5F, this.getY() + this.getHeight() * 0.5F, this.active ? Draw.theme().text() : Draw.theme().textDisabled());
     }

@@ -4,16 +4,10 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.compat.ShaderPacks;
 import dev.vincentchambers.aurora.config.AuroraConfig;
-import java.util.function.Consumer;
-import net.minecraft.client.renderer.RenderPassLayouts;
-import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 /** Bloom and colour treatment of the finished world image, before any interface is drawn over it. */
@@ -43,10 +37,9 @@ public final class WorldGrade {
                 filter(AuroraPipelines.BLUR_UP, LEVELS[2].getColorTextureView(), bloomMid);
                 filter(AuroraPipelines.BLUR_UP, bloomMid.getColorTextureView(), bloom);
             }
-            var linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-            pass(AuroraPipelines.GRADE, scene, new Vector4f(glow ? cfg.bloom : 0.0F, cfg.contrast, cfg.vibrance, cfg.vignette), p -> {
-                p.setUniform("Sampler0", copy.getColorTextureView(), linear);
-                p.setUniform("Sampler1", bloom.getColorTextureView(), linear);
+            Gpu.fullscreen("AURORA grade", AuroraPipelines.GRADE, scene, new Vector4f(glow ? cfg.bloom : 0.0F, cfg.contrast, cfg.vibrance, cfg.vignette), p -> {
+                Gpu.bind(p, "Sampler0", copy.getColorTextureView());
+                Gpu.bind(p, "Sampler1", bloom.getColorTextureView());
             });
         } catch (RuntimeException e) {
             failed = true;
@@ -66,32 +59,15 @@ public final class WorldGrade {
                 t.destroyBuffers();
             }
         }
-        copy = target("copy", w, h);
+        copy = Gpu.target("grade copy", w, h);
         for (int i = 0; i < LEVELS.length; i++) {
-            LEVELS[i] = target("bright" + i, w >> i + 2, h >> i + 2);
+            LEVELS[i] = Gpu.target("grade bright" + i, w >> i + 2, h >> i + 2);
         }
-        bloomMid = target("mid", w >> 3, h >> 3);
-        bloom = target("bloom", w >> 2, h >> 2);
-    }
-
-    private static TextureTarget target(String name, int w, int h) {
-        return new TextureTarget("aurora grade " + name, Math.max(1, w), Math.max(1, h), GpuFormat.RGBA8_UNORM, null);
+        bloomMid = Gpu.target("grade mid", w >> 3, h >> 3);
+        bloom = Gpu.target("grade bloom", w >> 2, h >> 2);
     }
 
     private static void filter(RenderPipeline pipeline, GpuTextureView source, RenderTarget destination) {
-        pass(pipeline, destination, new Vector4f(1.0F, 0.0F, 0.0F, 0.0F),
-            p -> p.setUniform("InSampler", source, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)));
-    }
-
-    private static void pass(RenderPipeline pipeline, RenderTarget destination, Vector4f parameters, Consumer<RenderPass> inputs) {
-        var transforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(), parameters);
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-            .createRenderPass(() -> "AURORA grade", RenderPassLayouts.COLOR_ONLY, destination.getColorTextureView())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("DynamicTransforms", transforms);
-            inputs.accept(pass);
-            pass.draw(3, 1, 0, 0);
-        }
+        Gpu.fullscreen("AURORA bloom", pipeline, destination, new Vector4f(1.0F, 0.0F, 0.0F, 0.0F), p -> Gpu.bind(p, "InSampler", source));
     }
 }

@@ -16,6 +16,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 /** Aurora borealis in the overworld sky. Drawn with the sky, so terrain, clouds and fog cover it naturally. */
 public final class SkyAurora {
@@ -25,7 +26,8 @@ public final class SkyAurora {
     private SkyAurora() {
     }
 
-    public static void render(SkyRenderState sky, RenderPass pass, CameraRenderState camera) {
+    /** Draws into {@code pass}, or into a pass of its own when null. */
+    public static void render(SkyRenderState sky, @Nullable RenderPass pass, CameraRenderState camera) {
         AuroraConfig.World cfg = AuroraConfig.get().world;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel world = mc.level;
@@ -52,11 +54,13 @@ public final class SkyAurora {
         float time = cfg.auroraMotion ? Motion.enabled() ? now / 1_000_000L % 7_200_000L / 1000.0F : 0.0F : 40.0F;
         var transforms = RenderSystem.getDynamicUniforms().writeTransform(toWorld,
             new Vector4f(time, strength, AdaptiveQuality.auroraSamples(Math.clamp(cfg.auroraQuality, 8, 64)), 0.0F), new Vector3f(), palette);
+        if (pass == null) {
+            Gpu.worldPass("AURORA borealis", AuroraPipelines.SKY_AURORA, transforms);
+            return;
+        }
         pass.pushDebugGroup(() -> "AURORA borealis");
-        pass.setPipeline(RenderSystem.getCompiledPipeline(AuroraPipelines.SKY_AURORA, pass.activeSubpass()));
-        RenderSystem.bindDefaultUniforms(pass);
-        pass.setUniform("DynamicTransforms", transforms);
-        pass.draw(3, 1, 0, 0);
+        Gpu.draw(pass, AuroraPipelines.SKY_AURORA, transforms, p -> {
+        });
         pass.popDebugGroup();
     }
 

@@ -19,8 +19,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
@@ -86,7 +84,6 @@ public final class Driver {
     private static void run(Minecraft mc, String line) throws Exception {
         String[] a = line.split("\\s+");
         String rest = line.contains(" ") ? line.substring(line.indexOf(' ') + 1) : "";
-        long window = mc.getWindow().handle();
         switch (a[0]) {
             case "wait" -> waitUntil = System.nanoTime() + Long.parseLong(a[1]) * 1_000_000L;
             case "waitworld" -> {
@@ -105,22 +102,17 @@ public final class Driver {
             case "click" -> {
                 move(mc, Double.parseDouble(a[1]), Double.parseDouble(a[2]));
                 int button = a.length > 3 ? Integer.parseInt(a[3]) : InputConstants.MOUSE_BUTTON_LEFT;
-                mc.mouseHandler.onButton(window, new MouseButtonInfo(button, 0), 1);
-                mc.mouseHandler.onButton(window, new MouseButtonInfo(button, 0), 0);
+                Input.button(mc, button, 1);
+                Input.button(mc, button, 0);
             }
             case "press" -> press(mc, rest);
             case "hover" -> {
                 AbstractWidget w = find(mc.gui.screen(), rest);
                 move(mc, w.getX() + w.getWidth() / 2.0, w.getY() + w.getHeight() / 2.0);
             }
-            case "scroll" -> mc.mouseHandler.onScroll(window, 0, Double.parseDouble(a[1]));
-            case "key" -> {
-                int key = InputConstants.class.getField("KEY_" + a[1].toUpperCase(Locale.ROOT)).getInt(null);
-                KeyEvent e = new KeyEvent(key, a[1].length() == 1 ? a[1].toLowerCase(Locale.ROOT).charAt(0) : 0, 0, false);
-                mc.keyboardHandler.keyPress(window, 1, e);
-                mc.keyboardHandler.keyPress(window, 0, e);
-            }
-            case "type" -> mc.keyboardHandler.textInput(window, rest);
+            case "scroll" -> Input.scroll(mc, Double.parseDouble(a[1]));
+            case "key" -> Input.key(mc, a[1]);
+            case "type" -> Input.type(mc, rest);
             case "cmd" -> mc.player.connection.sendCommand(rest);
             case "chat" -> mc.gui.hud.getChat().addClientSystemMessage(Component.literal(rest));
             case "world" -> mc.createWorldOpenFlows().createFreshLevel(a[1],
@@ -145,7 +137,7 @@ public final class Driver {
             case "hudedit" -> mc.gui.setScreen(new dev.vincentchambers.aurora.hud.HudEditorScreen(null));
             case "drag" -> {
                 move(mc, Double.parseDouble(a[1]), Double.parseDouble(a[2]));
-                mc.mouseHandler.onButton(window, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 1);
+                Input.button(mc, InputConstants.MOUSE_BUTTON_LEFT, 1);
                 QUEUE.addFirst("dragend " + a[3] + " " + a[4]);
                 waitUntil = System.nanoTime() + 60_000_000L;
             }
@@ -154,7 +146,7 @@ public final class Driver {
                 QUEUE.addFirst("release");
                 waitUntil = System.nanoTime() + 80_000_000L;
             }
-            case "release" -> mc.mouseHandler.onButton(window, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 0);
+            case "release" -> Input.button(mc, InputConstants.MOUSE_BUTTON_LEFT, 0);
             case "close" -> mc.gui.setScreen(null);
             case "screen" -> say("screen " + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName()));
             case "widgets" -> {
@@ -199,10 +191,9 @@ public final class Driver {
 
     private static void press(Minecraft mc, String text) {
         AbstractWidget w = find(mc.gui.screen(), text);
-        long window = mc.getWindow().handle();
         move(mc, w.getX() + w.getWidth() / 2.0, w.getY() + w.getHeight() / 2.0);
-        mc.mouseHandler.onButton(window, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 1);
-        mc.mouseHandler.onButton(window, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 0);
+        Input.button(mc, InputConstants.MOUSE_BUTTON_LEFT, 1);
+        Input.button(mc, InputConstants.MOUSE_BUTTON_LEFT, 0);
     }
 
     private static AbstractWidget find(Screen screen, String text) {
@@ -230,7 +221,6 @@ public final class Driver {
     }
 
     private static void move(Minecraft mc, double x, double y) {
-        double k = mc.getWindow().getScreenWidth() / (double) mc.getWindow().getGuiScaledWidth();
-        mc.mouseHandler.onMove(mc.getWindow().handle(), x * k, y * k, 0, 0);
+        Input.move(mc, x, y);
     }
 }

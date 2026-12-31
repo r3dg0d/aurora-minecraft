@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.render.MenuSky;
 import dev.vincentchambers.aurora.screen.OwnSurface;
@@ -27,12 +28,12 @@ abstract class ScreenMixin {
     protected Minecraft minecraft;
 
     @Inject(method = "extractBackground", at = @At("HEAD"))
-    private void aurora$beginBackground(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$beginBackground(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         ContainerSkin.begin((Object) this instanceof ContainerSkin.SkinnedScreen s ? s : null);
     }
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void aurora$sheet(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$sheet(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         Screen self = (Screen) (Object) this;
         if (Aurora.enabled() && !(self instanceof ContainerSkin.SkinnedScreen) && !(self instanceof OwnSurface) && !(self instanceof AbstractContainerScreen<?>)
             && !(self instanceof ChatScreen) && !(self instanceof TitleScreen) && !(self instanceof PauseScreen)) {
@@ -41,7 +42,7 @@ abstract class ScreenMixin {
     }
 
     @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
-    private void aurora$panorama(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$panorama(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (Aurora.enabled() && MenuSky.selected()) {
             Transitions.menuSky(g);
             ci.cancel();

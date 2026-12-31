@@ -1,0 +1,97 @@
+// One source tree, several Minecraft versions. The sources are valid as written for the newest version. For older ones
+// they are copied through the filter below, which understands two things:
+//
+//   //#if MC >= 26.3        lines in the inactive branch are commented with "//$$ " in the source
+//   //#else
+//   //$$ ...
+//   //#endif
+//
+//   g/*+mouse*/             expands to the mouse and partial tick arguments that 26.4 removed from draw methods
+//   g/*+delta*/             the same for the DeltaTracker argument of HUD methods
+//   ticks/*+xy*/            the same for the mouse position in the chat
+ext.profiles = [
+    '26.4': [minecraft: '26.4.1', api: '0.170.1+26.4.1', modmenu: '22.0.0', range: '>=26.4 <26.5'],
+    '26.3': [minecraft: '26.3', api: '0.170.0+26.3', modmenu: '21.0.3', range: '~26.3'],
+    '26.2': [minecraft: '26.2', api: '0.161.2+26.2', modmenu: '20.0.5', range: '~26.2'],
+    '26.1': [minecraft: '26.1.2', api: '0.155.5+26.1.2', modmenu: '18.1.0-beta.2', range: '>=26.1 <26.2'],
+]
+ext.newest = '26.4'
+
+int number(String v) { def p = v.tokenize('.'); return p[0].toInteger() * 100 + p[1].toInteger() }
+
+// [applies below this version, pattern, replacement]
+ext.renames = [
+    ['26.3', 'com.mojang.renderpearl.api.GpuFormat', 'com.mojang.blaze3d.GpuFormat'],
+    ['26.3', 'com.mojang.renderpearl.api.buffers.', 'com.mojang.blaze3d.buffers.'],
+    ['26.3', 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology', 'com.mojang.blaze3d.PrimitiveTopology'],
+    ['26.3', 'com.mojang.renderpearl.api.pipeline.', 'com.mojang.blaze3d.pipeline.'],
+    ['26.3', 'com.mojang.renderpearl.api.commands.RenderPass', 'com.mojang.blaze3d.systems.RenderPass'],
+    ['26.3', 'com.mojang.renderpearl.api.textures.', 'com.mojang.blaze3d.textures.'],
+    ['26.3', 'com/mojang/renderpearl/api/textures/', 'com/mojang/blaze3d/textures/'],
+    ['26.4', 'net.minecraft.client.renderer.pipeline.RenderPipelines', 'net.minecraft.client.renderer.RenderPipelines'],
+    ['26.4', 'extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V', 'extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V'],
+    ['26.4', 'gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V', 'gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V'],
+    // 26.1 still kept screens in Minecraft and the HUD in Gui.
+    ['26.2', '.gui.screen()', '.screen'],
+    ['26.2', '.gui.setScreen(', '.setScreen('],
+    ['26.2', '.gui.hud.', '.gui.'],
+    ['26.2', 'net.minecraft.client.gui.Hud;', 'net.minecraft.client.gui.Gui;'],
+    ['26.2', '@Mixin(Hud.class)', '@Mixin(Gui.class)'],
+    ['26.2', 'net/minecraft/client/gui/Hud;', 'net/minecraft/client/gui/Gui;'],
+    ['26.2', 'contextualbar.ContextualBar;', 'contextualbar.ContextualBarRenderer;'],
+    ['26.2', '@Mixin(ContextualBar.class)', '@Mixin(ContextualBarRenderer.class)'],
+    ['26.2', 'MenuTabBar', 'TabNavigationBar'],
+    ['26.2', '.gameRenderer.gameRenderState()', '.gameRenderer.getGameRenderState()'],
+    ['26.2', '.gameRenderer.mainRenderTarget()', '.getMainRenderTarget()'],
+    ['26.4', 'net.minecraft.client.gui.GuiPipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline'],
+    ['26.4', 'net/minecraft/client/gui/GuiPipeline', 'com/mojang/blaze3d/pipeline/RenderPipeline'],
+]
+
+ext.translate = { String text, String target ->
+    int mc = number(target)
+    def out = []
+    def stack = []          // each entry: is this branch active
+    text.eachLine { line ->
+        def t = line.trim()
+        def m = t =~ /^\/\/#if MC (>=|<) ([0-9.]+)$/
+        if (m.matches()) {
+            int v = number(m.group(2))
+            stack << (m.group(1) == '>=' ? mc >= v : mc < v)
+            out << ''
+        } else if (t == '//#else') {
+            stack << !stack.removeLast()
+            out << ''
+        } else if (t == '//#endif') {
+            stack.removeLast()
+            out << ''
+        } else if (stack.contains(false)) {
+            out << ''       // keeps line numbers equal to the original file
+        } else {
+            out << (stack ? line.replaceFirst('//\\$\\$ ?', '') : line)
+        }
+    }
+    if (stack) throw new GradleException('Unclosed //#if')
+    def s = out.join('\n') + '\n'
+    if (mc < number('26.4')) {
+        s = s.replaceAll(/(GuiGraphicsExtractor \w+)\/\*\+mouse\*\//, '$1, int mouseX, int mouseY, float partial')
+             .replaceAll(/(\w+)\/\*\+mouse\*\//, '$1, mouseX, mouseY, partial')
+             .replaceAll(/int ticks\/\*\+xy\*\//, 'int ticks, int mouseX, int mouseY').replaceAll(/ticks\/\*\+xy\*\//, 'ticks, mouseX, mouseY')
+             .replaceAll(/(GuiGraphicsExtractor \w+)\/\*\+delta\*\//, '$1, net.minecraft.client.DeltaTracker delta')
+             .replaceAll(/(\w+)\/\*\+delta\*\//, '$1, delta')
+             .replaceAll(/(\w+)\/\*\+away\*\//, '$1, -1000, -1000, 0.0F')
+             .replaceAll(/(\w+)\/\*\+partial\*\//, '$1, partial')
+    }
+    renames.each { r -> if (mc < number(r[0])) s = s.replace(r[1], r[2]) }
+    if (target == '26.3') {
+        s = s.replace('com.mojang.blaze3d.pipeline.RenderPipeline', 'com.mojang.renderpearl.api.pipeline.RenderPipeline')
+             .replace('com.mojang.blaze3d.vertex.VertexFormat', 'com.mojang.renderpearl.api.vertex.VertexFormat')
+             .replace('com/mojang/blaze3d/pipeline/RenderPipeline', 'com/mojang/renderpearl/api/pipeline/RenderPipeline')
+    }
+    if (mc < number('26.4')) {
+        s = s.replaceAll(/\bGuiPipeline\b/, 'RenderPipeline')
+        // Two different imports may now name the same class.
+        def seen = [] as Set
+        s = s.readLines().findAll { !it.startsWith('import ') || seen.add(it) }.join('\n') + '\n'
+    }
+    return s
+}

@@ -117,9 +117,9 @@ abstract class ChatComponentMixin {
     }
 
     @WrapMethod(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V")
-    private void aurora$surface(GuiGraphicsExtractor g, Font font, int ticks, ChatComponent.DisplayMode mode, boolean insertions, Operation<Void> original) {
+    private void aurora$surface(GuiGraphicsExtractor g, Font font, int ticks/*+xy*/, ChatComponent.DisplayMode mode, boolean insertions, Operation<Void> original) {
         if (!aurora$on()) {
-            original.call(g, font, ticks, mode, insertions);
+            original.call(g, font, ticks/*+xy*/, mode, insertions);
             return;
         }
         aurora$foreground = mode != ChatComponent.DisplayMode.BACKGROUND;
@@ -142,7 +142,7 @@ abstract class ChatComponentMixin {
         g.pose().translate(5.0F, 0.0F);
         aurora$canvas = g;
         try {
-            original.call(g, font, ticks, mode, insertions);
+            original.call(g, font, ticks/*+xy*/, mode, insertions);
         } finally {
             aurora$canvas = null;
         }

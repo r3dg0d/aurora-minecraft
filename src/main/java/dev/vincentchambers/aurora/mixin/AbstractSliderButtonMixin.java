@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Tween;
@@ -28,7 +29,7 @@ abstract class AbstractSliderButtonMixin extends AbstractWidget.WithInactiveMess
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
-    private void aurora$slider(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$slider(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (!Aurora.enabled()) {
             return;
         }

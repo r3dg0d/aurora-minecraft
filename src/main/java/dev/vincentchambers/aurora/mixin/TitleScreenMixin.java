@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.core.Colors;
@@ -94,7 +95,7 @@ abstract class TitleScreenMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void aurora$draw(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$draw(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (!aurora$on()) {
             return;
         }
@@ -103,7 +104,11 @@ abstract class TitleScreenMixin extends Screen {
             this.aurora$layout();
         }
         Theme t = Draw.theme();
+        //#if MC >= 26.4
         this.extractPanorama(g);
+        //#else
+        //$$ this.extractPanorama(g, 0.0F);
+        //#endif
         g.nextStratum();
         int x = this.aurora$x;
         int y = this.aurora$y;
@@ -111,7 +116,11 @@ abstract class TitleScreenMixin extends Screen {
         int ink = t.dark() ? t.text() : 0xFFFFFFFF;
         int soft = Colors.alpha(ink, 0.72F);
         Draw.text(g, "Minecraft", Draw.Type.DISPLAY, x + 1, y - 45, ink);
+        //#if MC >= 26.4
         super.extractRenderState(g);
+        //#else
+        //$$ super.extractRenderState(g, dev.vincentchambers.aurora.ui.Pointer.x(), dev.vincentchambers.aurora.ui.Pointer.y(), 0.0F);
+        //#endif
 
         String version = SharedConstants.getCurrentVersion().name() + (this.minecraft.isDemo() ? " Demo" : "")
             + (Minecraft.checkModStatus().shouldReportAsModified() ? I18n.get("menu.modded") : "");

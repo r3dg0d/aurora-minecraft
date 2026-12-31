@@ -36,7 +36,7 @@ public final class Sheet {
                 }
                 continue;
             }
-            if (!(child instanceof AbstractWidget w) || !w.isVisible() || w.getWidth() <= 0) {
+            if (!(child instanceof AbstractWidget w) || hidden(w) || w.getWidth() <= 0) {
                 continue;
             }
             int x0 = w.getX(), x1 = w.getX() + w.getWidth();
@@ -71,5 +71,13 @@ public final class Sheet {
         int x0 = Math.max(4, left - PAD);
         int x1 = Math.min(width - 4, right + PAD);
         Draw.panel(g, x0, y0, x1 - x0, y1 - y0, 14);
+    }
+
+    private static boolean hidden(AbstractWidget w) {
+        //#if MC >= 26.4
+        return !w.isVisible();
+        //#else
+        //$$ return !w.visible;
+        //#endif
     }
 }

@@ -1,5 +1,6 @@
 package dev.vincentchambers.aurora.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.vincentchambers.aurora.Aurora;
@@ -36,7 +37,7 @@ abstract class SuggestionsListMixin {
     private final Tween aurora$row = new Tween(0.0F);
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void aurora$panel(GuiGraphicsExtractor g, CallbackInfo ci) {
+    private void aurora$panel(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
         if (!Aurora.enabled()) {
             return;
         }

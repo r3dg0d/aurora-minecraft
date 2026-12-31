@@ -126,7 +126,7 @@ public final class SettingsScreen extends Screen implements OwnSurface {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
+    public void extractRenderState(GuiGraphicsExtractor g/*+mouse*/) {
         Theme t = Draw.theme();
         this.scrollTarget = Math.clamp(this.scrollTarget, 0.0F, this.maxScroll());
         this.scroll += (this.scrollTarget - this.scroll) * (1.0F - (float) Math.exp(-Clock.delta() * 22.0F));
@@ -144,7 +144,7 @@ public final class SettingsScreen extends Screen implements OwnSurface {
         }
         String heading = this.query.isBlank() ? "aurora.category." + this.categories.get(category).id() : "aurora.settings.results";
         Draw.text(g, Draw.styled(Component.translatable(heading), Draw.Type.HEADING), this.x + NAV + 25, this.y + 15, t.text());
-        super.extractRenderState(g);
+        super.extractRenderState(g/*+mouse*/);
 
         int left = this.x + NAV + 20;
         g.enableScissor(left, this.listTop(), this.x + this.w - 6, this.listBottom());
@@ -154,7 +154,7 @@ public final class SettingsScreen extends Screen implements OwnSurface {
         Draw.withAlpha(a, () -> {
             for (SettingRow r : this.rows) {
                 if (r.getY() < this.listBottom() && r.getY() + r.getHeight() > this.listTop()) {
-                    r.extractRenderState(g);
+                    r.extractRenderState(g/*+mouse*/);
                 }
             }
         });
@@ -228,7 +228,7 @@ public final class SettingsScreen extends Screen implements OwnSurface {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor g) {
+        protected void extractContents(GuiGraphicsExtractor g/*+mouse*/) {
             Theme t = Draw.theme();
             boolean selected = this.index == category && SettingsScreen.this.query.isBlank();
             float over = this.hover.to(this.isHovered() ? 1.0F : 0.0F, 110.0F, Easing.EFFECTS).value();

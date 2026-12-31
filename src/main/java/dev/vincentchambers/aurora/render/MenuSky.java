@@ -1,8 +1,6 @@
 package dev.vincentchambers.aurora.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.core.Easing;
@@ -10,7 +8,6 @@ import dev.vincentchambers.aurora.core.Motion;
 import dev.vincentchambers.aurora.core.Tween;
 import dev.vincentchambers.aurora.theme.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPassLayouts;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -50,15 +47,9 @@ public final class MenuSky {
         Theme t = Draw.theme();
         float time = Motion.spatial() ? (float) (Clock.now() % 3600.0) + 40.0F : 40.0F;
         Matrix4f palette = new Matrix4f(rgb(t.primary()), rgb(t.secondary()), rgb(t.tertiary()), rgb(base(t)));
-        var transforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(),
-            new Vector4f(time, FADE.value(), t.dark() ? 0.85F : 0.5F, 0.0F), new Vector3f(parallaxX, parallaxY, 0.0F), palette);
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-            .createRenderPass(() -> "AURORA menu sky", RenderPassLayouts.COLOR_ONLY, target.getColorTextureView())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(AuroraPipelines.MENU_SKY, pass.activeSubpass()));
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("DynamicTransforms", transforms);
-            pass.draw(3, 1, 0, 0);
-        }
+        Gpu.fullscreen("AURORA menu sky", AuroraPipelines.MENU_SKY, target, new Vector4f(time, FADE.value(), t.dark() ? 0.85F : 0.5F, 0.0F),
+            new Vector3f(parallaxX, parallaxY, 0.0F), palette, p -> {
+            });
     }
 
     /** A pure black theme still needs some night in the sky. */
