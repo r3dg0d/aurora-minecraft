@@ -7,7 +7,7 @@ G = 'gbuffers'
 PROGRAMS = {
     'gbuffers_basic': (G, ['NOTEX']), 'gbuffers_textured': (G, []), 'gbuffers_textured_lit': (G, []),
     'gbuffers_terrain': (G, ['TERRAIN']), 'gbuffers_block': (G, []), 'gbuffers_entities': (G, ['ENTITY']),
-    'gbuffers_hand': (G, []), 'gbuffers_hand_water': (G, []), 'gbuffers_weather': (G, []),
+    'gbuffers_hand': (G, []), 'gbuffers_hand_water': (G, []), 'gbuffers_weather': (G, ['WEATHER']),
     'gbuffers_spidereyes': (G, ['UNLIT 1.8']), 'gbuffers_beaconbeam': (G, ['UNLIT 2.5']), 'gbuffers_armor_glint': (G, ['UNLIT 0.6', 'FIXED_POSITION']),
     'gbuffers_water': ('water', []), 'shadow': ('shadow', []), 'deferred': ('deferred', []),
     'composite': ('composite', []), 'composite1': ('bloom', []), 'final': ('final', []),

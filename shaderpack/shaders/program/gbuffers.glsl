@@ -60,6 +60,9 @@ void main() {
     c.rgb = mix(c.rgb, entityColor.rgb, entityColor.a);
 #endif
     if (c.a < 0.1) discard;
+#ifdef WEATHER
+    c = vec4(mix(vec3(luma(c.rgb)), c.rgb, 0.25) * 1.25, c.a * 0.38);
+#endif
     vec3 albedo = toLinear(c.rgb);
 #ifdef UNLIT
     color = vec4(albedo * UNLIT, c.a);

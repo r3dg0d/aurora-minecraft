@@ -30,7 +30,7 @@ void main() {
         c = mix(c, toLinear(fogColor) * (isEyeInWater == 2 ? 2.2 : 0.8), 1.0 - exp(-dist * 1.3));
     } else {
 #if defined NETHER
-        c = mix(c, toLinear(fogColor), 1.0 - exp(-pow(dist / min(far, 190.0), 1.5) * 2.2));
+        c = mix(c, mix(toLinear(fogColor), vec3(luma(toLinear(fogColor))), 0.25) * 1.2, 1.0 - exp(-pow(dist / min(far, 190.0), 1.5) * 1.5));
 #elif defined END
         if (!sky) c = mix(c, vec3(0.030, 0.016, 0.050), 1.0 - exp(-pow(dist / far, 2.5) * 1.8));
 #else

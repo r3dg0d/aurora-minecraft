@@ -2,7 +2,7 @@ float dayAmount(vec3 sun) { return smoothstep(-0.10, 0.22, sun.y); }
 
 // Colour of the direct light: sun while it is up, a faint blue moon otherwise.
 vec3 directLight(vec3 sun) {
-    vec3 day = mix(vec3(1.0, 0.36, 0.12), vec3(1.0, 0.91, 0.78), smoothstep(0.0, 0.38, sun.y)) * 3.4 * smoothstep(0.0, 0.10, sun.y);
+    vec3 day = mix(vec3(1.0, 0.36, 0.12), vec3(1.0, 0.91, 0.78), smoothstep(0.0, 0.38, sun.y)) * 2.75 * smoothstep(0.0, 0.10, sun.y);
     vec3 night = vec3(0.30, 0.42, 0.75) * 0.13 * smoothstep(0.0, 0.10, -sun.y);
     return (day + night) * (1.0 - rainStrength * 0.85);
 }
@@ -49,7 +49,7 @@ vec3 aurora(vec3 dir, vec3 sun, int samples, float jitter) {
         vec3 tint = mix(mix(vec3(0.10, 1.0, 0.42), vec3(0.10, 0.62, 0.90), smoothstep(0.10, 0.45, a)), vec3(0.46, 0.22, 0.95), smoothstep(0.40, 0.90, a));
         sum += tint * density;
     }
-    return sum / float(samples) * 1.5 * strength * smoothstep(0.05, 0.22, dir.y);
+    return sum / float(samples) * 3.0 * strength * smoothstep(0.05, 0.22, dir.y);
 }
 
 // Sky without the sun disc, stars or auroras: also the colour that distance fades to.
@@ -92,18 +92,18 @@ vec3 stars(vec3 dir, vec3 sun) {
     vec2 uv = a.y > a.x && a.y > a.z ? dir.xz / a.y : a.x > a.z ? dir.zy / a.x + 7.0 : dir.xy / a.z + 13.0;
     uv *= 95.0;
     float seed = hash12(floor(uv));
-    float star = step(0.975, seed) * exp(-dot(fract(uv) - 0.5, fract(uv) - 0.5) * 34.0);
+    float star = step(0.989, seed) * (0.12 + 0.88 * pow(fract(seed * 613.0), 3.0)) * exp(-dot(fract(uv) - 0.5, fract(uv) - 0.5) * 34.0);
     float twinkle = 0.75 + 0.25 * sin(frameTimeCounter * (1.0 + seed * 3.0) + seed * 400.0);
     return mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.88, 0.72), fract(seed * 91.0)) * star * twinkle * night * 0.75 * smoothstep(0.0, 0.18, dir.y);
 }
 
 #if defined NETHER
-vec3 fullSky(vec3 dir, vec3 sun, int samples, float jitter) { return toLinear(fogColor); }
+vec3 fullSky(vec3 dir, vec3 sun, int samples, float jitter) { return mix(toLinear(fogColor), vec3(luma(toLinear(fogColor))), 0.25) * 1.2; }
 #elif defined END
 vec3 fullSky(vec3 dir, vec3 sun, int samples, float jitter) {
     vec2 p = dir.xz / (0.4 + abs(dir.y));
     float n = noise2(p * 1.6 + frameTimeCounter * 0.004) * noise2(p * 3.7 - 4.0);
-    vec3 c = mix(vec3(0.010, 0.006, 0.020), vec3(0.120, 0.045, 0.190), n * 1.5);
+    vec3 c = mix(vec3(0.008, 0.006, 0.016), vec3(0.052, 0.024, 0.088), n * 1.5);
     vec2 uv = p * 70.0;
     float seed = hash12(floor(uv));
     return c + vec3(0.7, 0.6, 1.0) * step(0.982, seed) * exp(-dot(fract(uv) - 0.5, fract(uv) - 0.5) * 30.0) * 0.5;

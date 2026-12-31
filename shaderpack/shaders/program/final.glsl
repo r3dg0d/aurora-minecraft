@@ -25,7 +25,7 @@ void main() {
 #endif
     c *= EXPOSURE * adapt * 0.92;
     float l = luma(c);
-    c = max(mix(vec3(l), c, SATURATION * 1.06), 0.0);
+    c = max(mix(vec3(l), c, SATURATION * 0.94), 0.0);
     // Exponential shoulder on luminance keeps hue; blending in a per-channel curve lets highlights turn white.
     vec3 perChannel = 1.0 - exp(-c);
     vec3 perLuma = c * (1.0 - exp(-l)) / max(l, 1e-5);

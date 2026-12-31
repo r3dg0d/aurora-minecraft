@@ -86,7 +86,7 @@ void main() {
     float depth = isEyeInWater == 1 ? 0.0 : max(0.0, view.z - viewFromDepth(bent, behind).z);
     vec3 pigment = toLinear(tint.rgb);
     vec3 absorb = exp(-depth * mix(vec3(0.42, 0.13, 0.085), vec3(0.30) * (1.0 - pigment), 0.35));
-    vec3 scatter = shade(pigment * vec3(0.055, 0.12, 0.15) + vec3(0.002, 0.010, 0.014), vec3(0.0, 1.0, 0.0), lm, player, 0.0, 0.0, jitter);
+    vec3 scatter = shade(pigment * vec3(0.050, 0.095, 0.095) + vec3(0.002, 0.009, 0.011), vec3(0.0, 1.0, 0.0), lm, player, 0.0, 0.0, jitter);
     vec3 c = texture(colortex4, bent).rgb * absorb + scatter * (1.0 - absorb);
 
     float cosine = max(dot(n, toEye), 0.0);
