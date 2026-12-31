@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "package": "dev.vincentchambers.aurora.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractButtonMixin",
+    "AbstractContainerScreenMixin",
+    "AbstractSliderButtonMixin",
+    "ChatComponentMixin",
+    "ChatScreenMixin",
+    "GuiGraphicsMixin",
+    "GuiItemRenderStateMixin",
+    "GuiMixin",
+    "GuiRendererMixin",
+    "GuiTextRenderStateMixin",
+    "HudMixin",
+    "LoadingOverlayMixin",
+    "MinecraftMixin", "MouseHandlerMixin",
+    "PauseScreenMixin",
+    "ScreenMixin",
+    "SlotWidgetMixin",
+    "TitleScreenMixin",
+    "TrueTypeDefinitionMixin",
+    "TrueTypeGlyphProviderMixin",
+    "WindowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

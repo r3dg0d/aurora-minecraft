@@ -1,0 +1,66 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+def mc = project.findProperty('minecraft_version')
+version = "${mod_version}+mc${mc}"
+group = project.group
+base { archivesName = 'aurora' }
+
+// Scripted driver used to launch, operate and photograph the game during development. Never part of the released JAR.
+sourceSets {
+    dev {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/aurora.accesswidener')
+    mods {
+        aurora { sourceSet sourceSets.main }
+        aurora_dev { sourceSet sourceSets.dev }
+    }
+    runs {
+        client {
+            client()
+            source sourceSets.dev
+            runDir = 'run'
+            vmArgs '-Xmx2560M', '-XX:+UseCompactObjectHeaders'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    def props = [version: project.version, mc: mc]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+test { useJUnitPlatform() }
+
+jar { from('LICENSE') { rename { "LICENSE_aurora" } } }
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

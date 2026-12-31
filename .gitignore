@@ -1,0 +1,13 @@
+
+build/
+*.class
+design-refs-private/
+.direnv/
+.gradle/
+.idea/
+.kotlin/
+# Private desktop references: never published
+result
+run-*/
+run/
+.vscode/

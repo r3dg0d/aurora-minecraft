@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.vincentchambers.auroradev.mixin","compatibilityLevel":"JAVA_25","client":["FrameMixin"],"injectors":{"defaultRequire":1}}

@@ -1,0 +1,111 @@
+package dev.vincentchambers.aurora.config;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Plain serialisable settings. Field defaults are the shipped defaults. */
+public final class AuroraConfig {
+    public static final int SCHEMA = 1;
+    private static AuroraConfig instance = new AuroraConfig();
+
+    public int schema = SCHEMA;
+    public General general = new General();
+    public ThemeSection theme = new ThemeSection();
+    public Glass glass = new Glass();
+    public MotionSection motion = new MotionSection();
+    public Menu menu = new Menu();
+    public Hud hud = new Hud();
+    public Inventory inventory = new Inventory();
+    public Chat chat = new Chat();
+    public World world = new World();
+    public Sound sound = new Sound();
+
+    public static AuroraConfig get() {
+        return instance;
+    }
+
+    static void set(AuroraConfig config) {
+        instance = config;
+    }
+
+    public static final class General {
+        public boolean enabled = true;
+        public boolean font = true;
+        /** Pick a smaller automatic GUI scale, closer to desktop proportions. */
+        public boolean desktopDensity = true;
+        public String preset = "high";
+    }
+
+    public static final class ThemeSection {
+        public String id = "aurora_dark";
+        public String accent = "";
+        public String desktopFile = "";
+    }
+
+    public static final class Glass {
+        public boolean blur = true;
+        public boolean transparency = true;
+        public float strength = 1.0F;
+        public float opacity = 1.0F;
+        public float dim = 0.30F;
+        public boolean highlight = true;
+        public float grain = 0.35F;
+        public float radius = 1.0F;
+        public boolean shadows = true;
+    }
+
+    public static final class MotionSection {
+        public boolean enabled = true;
+        public boolean reduced = false;
+        public float speed = 1.0F;
+        public boolean parallax = true;
+    }
+
+    public static final class Menu {
+        public boolean custom = true;
+        /** aurora, panorama, image */
+        public String background = "aurora";
+        public String image = "";
+        public boolean clock = true;
+        public boolean customPause = true;
+    }
+
+    public static final class Hud {
+        public boolean custom = true;
+        /** aurora, classic, minimal */
+        public String style = "aurora";
+        public boolean numbers = false;
+        public Map<String, Placement> layout = new LinkedHashMap<>();
+    }
+
+    /** Offset in GUI units from the element's default anchor, so layouts survive resolution changes. */
+    public static final class Placement {
+        public float x;
+        public float y;
+        public float scale = 1.0F;
+        public float opacity = 1.0F;
+        public boolean visible = true;
+    }
+
+    public static final class Inventory {
+        public boolean custom = true;
+        public boolean blurWorld = true;
+    }
+
+    public static final class Chat {
+        public boolean custom = true;
+        public boolean animateMessages = true;
+    }
+
+    public static final class World {
+        /** off, rare, natural, frequent, always */
+        public String auroras = "natural";
+        public float auroraIntensity = 0.8F;
+    }
+
+    public static final class Sound {
+        /** aurora, vanilla, silent */
+        public String mode = "vanilla";
+        public float volume = 0.5F;
+    }
+}

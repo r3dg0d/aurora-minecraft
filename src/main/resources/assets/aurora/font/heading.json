@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "aurora:aurora_title.ttf",
+      "size": 14.0,
+      "oversample": 2.0,
+      "shift": [
+        0.0,
+        2.0
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"schemaVersion":1,"id":"aurora_dev","version":"0","name":"AURORA development driver","environment":"client",
+"mixins":["aurora_dev.mixins.json"],"depends":{"aurora":"*"}}

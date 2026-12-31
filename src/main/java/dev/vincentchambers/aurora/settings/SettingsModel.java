@@ -1,0 +1,137 @@
+package dev.vincentchambers.aurora.settings;
+
+import dev.vincentchambers.aurora.Aurora;
+import dev.vincentchambers.aurora.config.AuroraConfig;
+import dev.vincentchambers.aurora.config.ConfigIO;
+import dev.vincentchambers.aurora.theme.Themes;
+import dev.vincentchambers.aurora.ui.Icons;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.DoubleFunction;
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+
+/** Every setting, once. The screen, search and reset all derive from this list. */
+final class SettingsModel {
+    record Category(String id, String icon, List<Setting> settings) {
+    }
+
+    private static final DoubleFunction<String> PERCENT = v -> Math.round(v * 100) + "%";
+    private static final DoubleFunction<String> TIMES = v -> String.format(Locale.ROOT, "%.2f×", v);
+    private static final AuroraConfig D = new AuroraConfig();
+
+    private SettingsModel() {
+    }
+
+    private static AuroraConfig c() {
+        return AuroraConfig.get();
+    }
+
+    private static Function<String, String> named(String prefix) {
+        return v -> Component.translatable("aurora.value." + prefix + "." + v).getString();
+    }
+
+    private static Setting.Choice choice(String key, java.util.function.Supplier<String> get, java.util.function.Consumer<String> set, String fallback, String prefix, String... values) {
+        return new Setting.Choice(key, get, set, fallback, () -> List.of(values), named(prefix));
+    }
+
+    static List<Category> categories() {
+        return List.of(
+            new Category("appearance", Icons.PALETTE, List.of(
+                new Setting.Choice("theme", () -> c().theme.id, v -> c().theme.id = v, D.theme.id, Themes::ids, Themes::displayName),
+                new Setting.Accent("accent", () -> c().theme.accent, v -> c().theme.accent = v),
+                new Setting.Toggle("font", () -> c().general.font, v -> {
+                    c().general.font = v;
+                    Minecraft.getInstance().reloadResourcePacks();
+                }, D.general.font),
+                new Setting.Toggle("density", () -> c().general.desktopDensity, v -> {
+                    c().general.desktopDensity = v;
+                    Minecraft.getInstance().resizeGui();
+                }, D.general.desktopDensity),
+                new Setting.Header("theme_files"),
+                new Setting.Action("theme_folder", Icons.FOLDER, () -> com.mojang.blaze3d.Blaze3D.openPath(Themes.directory())),
+                new Setting.Action("theme_export", Icons.SAVE, () -> {
+                    try {
+                        Themes.export(Themes.active(), "exported");
+                    } catch (IOException e) {
+                        Aurora.LOGGER.warn("Could not export the theme", e);
+                    }
+                }),
+                new Setting.Action("theme_reload", Icons.REFRESH, Themes::reload))),
+            new Category("glass", Icons.BLUR, List.of(
+                new Setting.Toggle("blur", () -> c().glass.blur, v -> c().glass.blur = v, D.glass.blur),
+                new Setting.Toggle("transparency", () -> c().glass.transparency, v -> c().glass.transparency = v, D.glass.transparency),
+                new Setting.Slider("strength", () -> c().glass.strength, v -> c().glass.strength = v, D.glass.strength, 0.25F, 2.0F, 0.05F, PERCENT),
+                new Setting.Slider("opacity", () -> c().glass.opacity, v -> c().glass.opacity = v, D.glass.opacity, 0.4F, 1.6F, 0.05F, PERCENT),
+                new Setting.Slider("dim", () -> c().glass.dim, v -> c().glass.dim = v, D.glass.dim, 0.0F, 0.8F, 0.02F, PERCENT),
+                new Setting.Slider("radius", () -> c().glass.radius, v -> c().glass.radius = v, D.glass.radius, 0.0F, 1.5F, 0.05F, PERCENT),
+                new Setting.Slider("grain", () -> c().glass.grain, v -> c().glass.grain = v, D.glass.grain, 0.0F, 1.0F, 0.05F, PERCENT),
+                new Setting.Toggle("highlight", () -> c().glass.highlight, v -> c().glass.highlight = v, D.glass.highlight),
+                new Setting.Toggle("shadows", () -> c().glass.shadows, v -> c().glass.shadows = v, D.glass.shadows))),
+            new Category("motion", Icons.MOTION, List.of(
+                new Setting.Toggle("motion", () -> c().motion.enabled, v -> c().motion.enabled = v, D.motion.enabled),
+                new Setting.Toggle("reduced", () -> c().motion.reduced, v -> c().motion.reduced = v, D.motion.reduced),
+                new Setting.Slider("speed", () -> c().motion.speed, v -> c().motion.speed = v, D.motion.speed, 0.5F, 2.0F, 0.05F, TIMES),
+                new Setting.Toggle("parallax", () -> c().motion.parallax, v -> c().motion.parallax = v, D.motion.parallax))),
+            new Category("menus", Icons.HOME, List.of(
+                new Setting.Toggle("menu", () -> c().menu.custom, v -> c().menu.custom = v, D.menu.custom),
+                choice("background", () -> c().menu.background, v -> c().menu.background = v, D.menu.background, "background", "aurora", "panorama"),
+                new Setting.Toggle("clock", () -> c().menu.clock, v -> c().menu.clock = v, D.menu.clock),
+                new Setting.Toggle("pause", () -> c().menu.customPause, v -> c().menu.customPause = v, D.menu.customPause))),
+            new Category("hud", Icons.DASHBOARD, List.of(
+                new Setting.Toggle("hud", () -> c().hud.custom, v -> c().hud.custom = v, D.hud.custom),
+                choice("hud_style", () -> c().hud.style, v -> c().hud.style = v, D.hud.style, "hud_style", "aurora", "classic", "minimal"),
+                new Setting.Toggle("numbers", () -> c().hud.numbers, v -> c().hud.numbers = v, D.hud.numbers))),
+            new Category("inventory", Icons.INVENTORY, List.of(
+                new Setting.Toggle("inventory", () -> c().inventory.custom, v -> c().inventory.custom = v, D.inventory.custom),
+                new Setting.Toggle("blur_world", () -> c().inventory.blurWorld, v -> c().inventory.blurWorld = v, D.inventory.blurWorld))),
+            new Category("chat", Icons.CHAT, List.of(
+                new Setting.Toggle("chat", () -> c().chat.custom, v -> c().chat.custom = v, D.chat.custom),
+                new Setting.Toggle("chat_motion", () -> c().chat.animateMessages, v -> c().chat.animateMessages = v, D.chat.animateMessages))),
+            new Category("general", Icons.TUNE, List.of(
+                new Setting.Toggle("enabled", () -> c().general.enabled, v -> {
+                    c().general.enabled = v;
+                    Minecraft.getInstance().reloadResourcePacks();
+                    Minecraft.getInstance().resizeGui();
+                }, D.general.enabled),
+                new Setting.Action("open_config", Icons.FOLDER, () -> com.mojang.blaze3d.Blaze3D.openPath(ConfigIO.directory())))));
+    }
+
+    static void reset(Setting s) {
+        switch (s) {
+            case Setting.Toggle t -> t.set().accept(t.fallback());
+            case Setting.Slider t -> t.set().accept(t.fallback());
+            case Setting.Choice t -> t.set().accept(t.fallback());
+            case Setting.Accent t -> t.set().accept("");
+            case Setting.Action t -> {
+            }
+            case Setting.Header t -> {
+            }
+        }
+    }
+
+    static boolean changed(Setting s) {
+        return switch (s) {
+            case Setting.Toggle t -> t.get().getAsBoolean() != t.fallback();
+            case Setting.Slider t -> Math.abs(t.get().get() - t.fallback()) > 1.0E-4F;
+            case Setting.Choice t -> !t.get().get().equals(t.fallback());
+            case Setting.Accent t -> !t.get().get().isEmpty();
+            default -> false;
+        };
+    }
+
+    static Component name(Setting s) {
+        return Component.translatable("aurora.setting." + s.key());
+    }
+
+    static Component description(Setting s) {
+        return Component.translatable("aurora.setting." + s.key() + ".desc");
+    }
+
+    static void commit() {
+        Aurora.applyConfig();
+        ConfigIO.save();
+    }
+}
