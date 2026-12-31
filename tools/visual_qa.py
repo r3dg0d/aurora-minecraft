@@ -106,8 +106,13 @@ def rules():
 def visit(name, settle, shot=True):
     dim, x, z, yaw, pitch, clock, weather, up, extra = SCENES[name]
     exact = isinstance(up, str)
-    where = f"execute in {dim} positioned {x} {up[2:] if exact else 0} {z}" + ("" if exact else " positioned over motion_blocking")
-    out = [f"cmd time set {clock}", f"cmd weather {weather}", f"cmd {where} run tp @s ~ ~{'' if exact else up} ~ {yaw} {pitch}", f"wait {settle // 2}"]
+    out = [f"cmd time set {clock}", f"cmd weather {weather}"]
+    if exact:
+        out += [f"cmd execute in {dim} run tp @s {x} {up[2:]} {z} {yaw} {pitch}"]
+    else:   # the ground's height is known only once the area is loaded
+        out += [f"cmd execute in {dim} run tp @s {x} 150 {z} {yaw} {pitch}", f"wait {settle // 2}",
+                f"cmd execute in {dim} positioned {x} 0 {z} positioned over motion_blocking run tp @s ~ ~{up} ~ {yaw} {pitch}"]
+    out += [f"wait {settle // 2}"]
     out += [f"cmd execute at @s run {c}" for c in extra] if not shot else []
     out += [f"look {yaw} {pitch}", f"wait {settle - settle // 2}"]
     return out + ([f"shot {name}", "wait 250"] if shot else [])
