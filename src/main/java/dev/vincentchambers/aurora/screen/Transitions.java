@@ -5,6 +5,7 @@ import dev.vincentchambers.aurora.core.Easing;
 import dev.vincentchambers.aurora.core.Motion;
 import dev.vincentchambers.aurora.core.Tween;
 import dev.vincentchambers.aurora.render.Draw;
+import dev.vincentchambers.aurora.ui.Sounds;
 import dev.vincentchambers.aurora.render.MenuSky;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -50,6 +51,9 @@ public final class Transitions {
         pendingFrom = null;
         if (!Aurora.enabled() || from == to) {
             return;
+        }
+        if ((from == null || to == null) && !(from instanceof ChatScreen) && !(to instanceof ChatScreen)) {
+            Sounds.screen(to != null);
         }
         if (to != null && !(to instanceof ChatScreen)) {
             ENTER.snap(0.0F);

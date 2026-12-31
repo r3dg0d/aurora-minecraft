@@ -34,6 +34,8 @@ public final class AuroraConfig {
         /** Pick a smaller automatic GUI scale, closer to desktop proportions. */
         public boolean desktopDensity = true;
         public String preset = "high";
+        /** Name of the profile these values belong to. */
+        public String profile = "default";
     }
 
     public static final class ThemeSection {
@@ -85,6 +87,16 @@ public final class AuroraConfig {
         public float scale = 1.0F;
         public float opacity = 1.0F;
         public boolean visible = true;
+
+        public Placement copy() {
+            Placement p = new Placement();
+            p.x = this.x;
+            p.y = this.y;
+            p.scale = this.scale;
+            p.opacity = this.opacity;
+            p.visible = this.visible;
+            return p;
+        }
     }
 
     public static final class Inventory {

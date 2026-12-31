@@ -172,7 +172,8 @@ final class SettingRow extends AbstractWidget {
     private void cycle(Setting.Choice s, int by) {
         List<String> values = s.values().get();
         int i = values.indexOf(s.get().get());
-        s.set().accept(values.get(Math.floorMod(i + by, values.size())));
+        // A value outside the list, such as a preset that was changed by hand, steps to the nearest end.
+        s.set().accept(values.get(i < 0 ? by > 0 ? 0 : values.size() - 1 : Math.floorMod(i + by, values.size())));
         this.apply();
     }
 

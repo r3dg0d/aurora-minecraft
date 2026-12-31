@@ -1,10 +1,9 @@
 package dev.vincentchambers.aurora.screen;
 
 import dev.vincentchambers.aurora.skin.ButtonStyle;
-import dev.vincentchambers.aurora.ui.Icons;
+import dev.vincentchambers.aurora.skin.MenuLooks;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -14,25 +13,6 @@ import net.minecraft.network.chat.contents.TranslatableContents;
  * they were added, so entries from other mods, server links and conditional options all keep their place.
  */
 public final class MenuFlow {
-    private record Look(String icon, ButtonStyle.Kind kind) {
-    }
-
-    private static final Map<String, Look> LOOKS = Map.ofEntries(
-        Map.entry("menu.singleplayer", new Look(Icons.PLAY, ButtonStyle.Kind.PRIMARY)),
-        Map.entry("menu.playdemo", new Look(Icons.PLAY, ButtonStyle.Kind.PRIMARY)),
-        Map.entry("menu.multiplayer", new Look(Icons.GLOBE, ButtonStyle.Kind.STANDARD)),
-        Map.entry("menu.online", new Look(Icons.CLOUD, ButtonStyle.Kind.STANDARD)),
-        Map.entry("menu.options", new Look(Icons.SETTINGS, ButtonStyle.Kind.STANDARD)),
-        Map.entry("options.worldOptions.button", new Look(Icons.LANDSCAPE, ButtonStyle.Kind.STANDARD)),
-        Map.entry("menu.quit", new Look(Icons.POWER, ButtonStyle.Kind.DANGER)),
-        Map.entry("menu.returnToGame", new Look(Icons.PLAY, ButtonStyle.Kind.PRIMARY)),
-        Map.entry("gui.advancements", new Look(Icons.TROPHY, ButtonStyle.Kind.STANDARD)),
-        Map.entry("gui.stats", new Look(Icons.CHART, ButtonStyle.Kind.STANDARD)),
-        Map.entry("menu.returnToMenu", new Look(Icons.LOGOUT, ButtonStyle.Kind.DANGER)),
-        Map.entry("menu.disconnect", new Look(Icons.LOGOUT, ButtonStyle.Kind.DANGER)),
-        Map.entry("menu.shareToLan", new Look(Icons.LAN, ButtonStyle.Kind.STANDARD)),
-        Map.entry("modmenu.title", new Look(Icons.EXTENSION, ButtonStyle.Kind.STANDARD)));
-
     private static final int GAP = 4;
     private static final int ROW = 22;
 
@@ -44,8 +24,8 @@ public final class MenuFlow {
     }
 
     private static void dress(AbstractWidget w) {
-        Look look = LOOKS.get(key(w.getMessage()));
-        ButtonStyle.apply(w, look == null ? null : look.icon, look == null ? ButtonStyle.Kind.STANDARD : look.kind, look != null);
+        MenuLooks.Look look = MenuLooks.of(key(w.getMessage()));
+        ButtonStyle.apply(w, look == null ? null : look.icon(), look == null ? ButtonStyle.Kind.STANDARD : look.kind(), look != null);
     }
 
     /** Places {@code widgets} in a column at (x, y) and returns its height. Square icon buttons gather into one row. */

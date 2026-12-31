@@ -2,7 +2,9 @@ package dev.vincentchambers.aurora.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import dev.vincentchambers.aurora.hud.HudEditorScreen;
 import dev.vincentchambers.aurora.hud.HudLayout;
+import dev.vincentchambers.aurora.hud.HudWidgets;
 import dev.vincentchambers.aurora.hud.HudRenderer;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
@@ -115,6 +117,13 @@ abstract class HudMixin {
             HudLayout.draw(g, "boss", g.guiWidth() / 2 - 91, 3, 182, 16, () -> original.call(g));
         } else {
             original.call(g);
+        }
+    }
+
+    @Inject(method = "extractBossOverlay", at = @At("TAIL"))
+    private void aurora$widgets(GuiGraphicsExtractor g, CallbackInfo ci) {
+        if (HudRenderer.active() && !(this.minecraft.gui.screen() instanceof HudEditorScreen)) {
+            HudWidgets.draw(g, this.minecraft, false);
         }
     }
 

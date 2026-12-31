@@ -1,9 +1,12 @@
 package dev.vincentchambers.aurora;
 
+import dev.vincentchambers.aurora.api.AuroraApi;
+import dev.vincentchambers.aurora.api.AuroraPlugin;
 import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.config.ConfigIO;
 import dev.vincentchambers.aurora.core.Clock;
 import dev.vincentchambers.aurora.core.Motion;
+import dev.vincentchambers.aurora.input.Keys;
 import dev.vincentchambers.aurora.render.FontScale;
 import dev.vincentchambers.aurora.theme.Themes;
 import net.fabricmc.api.ClientModInitializer;
@@ -19,6 +22,15 @@ public final class Aurora implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ConfigIO.init(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID));
+        AuroraApi api = new AuroraApi();
+        FabricLoader.getInstance().getEntrypointContainers(MOD_ID, AuroraPlugin.class).forEach(plugin -> {
+            try {
+                plugin.getEntrypoint().register(api);
+            } catch (Throwable e) {
+                LOGGER.error("Extension {} failed to register", plugin.getProvider().getMetadata().getId(), e);
+            }
+        });
+        Keys.register();
         applyConfig();
     }
 

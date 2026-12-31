@@ -9,7 +9,8 @@
   "icon": "assets/aurora/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.vincentchambers.aurora.Aurora"]
+    "client": ["dev.vincentchambers.aurora.Aurora"],
+    "modmenu": ["dev.vincentchambers.aurora.compat.ModMenuIntegration"]
   },
   "mixins": ["aurora.mixins.json"],
   "accessWidener": "aurora.accesswidener",

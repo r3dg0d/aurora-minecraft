@@ -142,6 +142,19 @@ public final class Driver {
             }
             case "title" -> mc.gui.setScreen(new TitleScreen());
             case "settings" -> mc.gui.setScreen(new SettingsScreen(mc.gui.screen()));
+            case "hudedit" -> mc.gui.setScreen(new dev.vincentchambers.aurora.hud.HudEditorScreen(null));
+            case "drag" -> {
+                move(mc, Double.parseDouble(a[1]), Double.parseDouble(a[2]));
+                mc.mouseHandler.onButton(window, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 1);
+                QUEUE.addFirst("dragend " + a[3] + " " + a[4]);
+                waitUntil = System.nanoTime() + 60_000_000L;
+            }
+            case "dragend" -> {
+                move(mc, Double.parseDouble(a[1]), Double.parseDouble(a[2]));
+                QUEUE.addFirst("release");
+                waitUntil = System.nanoTime() + 80_000_000L;
+            }
+            case "release" -> mc.mouseHandler.onButton(window, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 0);
             case "close" -> mc.gui.setScreen(null);
             case "screen" -> say("screen " + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName()));
             case "widgets" -> {

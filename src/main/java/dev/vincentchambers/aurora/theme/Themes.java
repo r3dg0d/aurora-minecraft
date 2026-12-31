@@ -15,7 +15,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /** Theme registry and resolution. {@link #active()} is a field read; files are only touched by {@link #poll()}. */
@@ -24,10 +26,15 @@ public final class Themes {
     private static final double POLL_SECONDS = 1.0;
     private static final Map<String, Theme> REGISTERED = new LinkedHashMap<>();
     private static final Map<String, Theme> USER = new LinkedHashMap<>();
+    private static final Map<String, Source> SOURCES = new LinkedHashMap<>();
+    private static Theme sourced;
     private static Theme active = Theme.AURORA_DARK;
     private static double nextPoll;
     private static Path watched;
     private static FileTime watchedTime;
+
+    private record Source(String name, Supplier<Theme> theme) {
+    }
 
     static {
         for (Theme t : List.of(Theme.AURORA_DARK, Theme.AURORA_LIGHT, Theme.OLED, Theme.HIGH_CONTRAST)) {
@@ -47,9 +54,15 @@ public final class Themes {
         REGISTERED.put(theme.id(), theme);
     }
 
+    /** Live source supplied by an extension; see {@code AuroraApi}. */
+    public static void registerSource(String id, String name, Supplier<Theme> source) {
+        SOURCES.put(id, new Source(name, source));
+    }
+
     public static List<String> ids() {
         List<String> ids = new ArrayList<>(REGISTERED.keySet());
         ids.addAll(USER.keySet());
+        ids.addAll(SOURCES.keySet());
         if (desktopFile().isPresent()) {
             ids.add(DESKTOP);
         }
@@ -59,6 +72,9 @@ public final class Themes {
     public static String displayName(String id) {
         if (DESKTOP.equals(id)) {
             return "Match desktop";
+        }
+        if (SOURCES.containsKey(id)) {
+            return SOURCES.get(id).name;
         }
         Theme t = REGISTERED.getOrDefault(id, USER.get(id));
         return t == null ? id : t.name();
@@ -110,6 +126,9 @@ public final class Themes {
                     base = DESKTOP.equals(active.id()) ? active : null;
                 }
             }
+        } else if (SOURCES.containsKey(cfg.id)) {
+            sourced = SOURCES.get(cfg.id).theme.get();
+            base = sourced;
         } else {
             base = REGISTERED.getOrDefault(cfg.id, USER.get(cfg.id));
             Path file = directory().resolve(cfg.id + ".json");
@@ -137,10 +156,18 @@ public final class Themes {
 
     /** Cheap live reload: one stat per second on the file in use, none when no file backs the theme. */
     public static void poll(double now) {
-        if (watched == null || now < nextPoll) {
+        if (now < nextPoll) {
             return;
         }
         nextPoll = now + POLL_SECONDS;
+        Source source = SOURCES.get(AuroraConfig.get().theme.id);
+        if (source != null && !Objects.equals(source.theme.get(), sourced)) {
+            resolve();
+            return;
+        }
+        if (watched == null) {
+            return;
+        }
         try {
             FileTime t = Files.getLastModifiedTime(watched);
             if (!t.equals(watchedTime)) {

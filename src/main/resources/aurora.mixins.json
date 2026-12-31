@@ -5,7 +5,7 @@
   "client": [
     "AbstractButtonMixin",
     "AbstractContainerScreenMixin",
-    "AbstractSliderButtonMixin",
+    "AbstractSliderButtonMixin", "AbstractWidgetMixin",
     "ChatComponentMixin",
     "ChatScreenMixin", "CommandSuggestionsMixin", "SuggestionsListMixin", "ContextualBarMixin", "ToastInstanceMixin", "ToastTextMixin",
     "GuiGraphicsMixin",

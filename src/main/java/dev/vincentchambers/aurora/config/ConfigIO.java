@@ -120,6 +120,41 @@ public final class ConfigIO {
         }
     }
 
+    public static String exportText() {
+        return GSON.toJson(AuroraConfig.get());
+    }
+
+    /** Replaces the running configuration. Unknown or mistyped entries are skipped, as when loading from disk. */
+    public static boolean importText(String text) {
+        try {
+            AuroraConfig.set(parse(text, directory.resolve("config.json")));
+            return true;
+        } catch (IOException | RuntimeException e) {
+            Aurora.LOGGER.warn("Nothing imported: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    /** Stores the current values under the current profile, then loads the other one. A new profile starts as a copy. */
+    public static void switchProfile(String id) {
+        if (!id.matches("[a-z0-9_-]{1,32}")) {
+            return;
+        }
+        String from = AuroraConfig.get().general.profile.matches("[a-z0-9_-]{1,32}") ? AuroraConfig.get().general.profile : "default";
+        Path profiles = directory.resolve("profiles");
+        try {
+            writeAtomically(profiles.resolve(from + ".json"), exportText());
+            Path target = profiles.resolve(id + ".json");
+            if (Files.exists(target)) {
+                importText(Files.readString(target));
+            }
+        } catch (IOException e) {
+            Aurora.LOGGER.warn("Could not switch profile", e);
+        }
+        AuroraConfig.get().general.profile = id;
+        save();
+    }
+
     public static void writeAtomically(Path file, String content) throws IOException {
         Files.createDirectories(file.getParent());
         Path tmp = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".tmp");

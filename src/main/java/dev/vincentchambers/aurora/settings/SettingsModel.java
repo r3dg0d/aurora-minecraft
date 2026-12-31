@@ -3,6 +3,8 @@ package dev.vincentchambers.aurora.settings;
 import dev.vincentchambers.aurora.Aurora;
 import dev.vincentchambers.aurora.config.AuroraConfig;
 import dev.vincentchambers.aurora.config.ConfigIO;
+import dev.vincentchambers.aurora.config.Presets;
+import dev.vincentchambers.aurora.hud.HudEditorScreen;
 import dev.vincentchambers.aurora.theme.Themes;
 import dev.vincentchambers.aurora.ui.Icons;
 import java.io.IOException;
@@ -83,6 +85,12 @@ final class SettingsModel {
             new Category("hud", Icons.DASHBOARD, List.of(
                 new Setting.Toggle("hud", () -> c().hud.custom, v -> c().hud.custom = v, D.hud.custom),
                 choice("hud_style", () -> c().hud.style, v -> c().hud.style = v, D.hud.style, "hud_style", "aurora", "classic", "minimal"),
+                new Setting.Action("hud_editor", Icons.EDIT, () -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.level != null) {
+                        mc.gui.setScreen(new HudEditorScreen(mc.gui.screen()));
+                    }
+                }),
                 new Setting.Toggle("numbers", () -> c().hud.numbers, v -> c().hud.numbers = v, D.hud.numbers))),
             new Category("inventory", Icons.INVENTORY, List.of(
                 new Setting.Toggle("inventory", () -> c().inventory.custom, v -> c().inventory.custom = v, D.inventory.custom),
@@ -102,6 +110,18 @@ final class SettingsModel {
                 new Setting.Slider("vibrance", () -> c().world.vibrance, v -> c().world.vibrance = v, D.world.vibrance, 0, 1, 0.05F, PERCENT),
                 new Setting.Slider("vignette", () -> c().world.vignette, v -> c().world.vignette = v, D.world.vignette, 0, 1, 0.05F, PERCENT))),
             new Category("general", Icons.TUNE, List.of(
+                new Setting.Choice("preset", Presets::current, Presets::apply, D.general.preset, Presets::ids, Presets::name),
+                choice("profile", () -> c().general.profile, ConfigIO::switchProfile, D.general.profile, "profile", "default", "building", "combat", "cinematic"),
+                choice("sounds", () -> c().sound.mode, v -> c().sound.mode = v, D.sound.mode, "sounds", "vanilla", "aurora", "silent"),
+                new Setting.Slider("sound_volume", () -> c().sound.volume, v -> c().sound.volume = v, D.sound.volume, 0, 1, 0.05F, PERCENT),
+                new Setting.Header("transfer"),
+                new Setting.Action("copy", Icons.COPY, () -> Minecraft.getInstance().keyboardHandler.setClipboard(ConfigIO.exportText())),
+                new Setting.Action("paste", Icons.DOWNLOAD, () -> {
+                    if (ConfigIO.importText(Minecraft.getInstance().keyboardHandler.getClipboard())) {
+                        commit();
+                    }
+                }),
+                new Setting.Header("mod"),
                 new Setting.Toggle("enabled", () -> c().general.enabled, v -> {
                     c().general.enabled = v;
                     Minecraft.getInstance().reloadResourcePacks();

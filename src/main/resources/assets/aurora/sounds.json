@@ -1,0 +1,22 @@
+{
+  "click": {
+    "sounds": [
+      "aurora:click"
+    ]
+  },
+  "toggle": {
+    "sounds": [
+      "aurora:toggle"
+    ]
+  },
+  "open": {
+    "sounds": [
+      "aurora:open"
+    ]
+  },
+  "close": {
+    "sounds": [
+      "aurora:close"
+    ]
+  }
+}
