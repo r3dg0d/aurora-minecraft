@@ -1,6 +1,6 @@
 # Project status
 
-**0.2.0 is on GitHub Releases, in a private repository. Not on Modrinth or CurseForge.** Last updated 31 December 2026.
+**0.2.0 is on GitHub Releases, in a public repository. Not on Modrinth or CurseForge.** Last updated 31 December 2026.
 
 *Seen* means launched and looked at. *Partly* says what is missing.
 
@@ -21,9 +21,9 @@
 | Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4, 26.4.1 | Seen, every release JAR |
 | AMD, Intel, Windows, macOS, real servers | Not tested |
 | Interface sounds | Never judged by ear. Off unless turned on |
-| Publication | GitHub only, private. Going public waits for the owner's decision |
+| Publication | Public on GitHub. Not on Modrinth or CurseForge |
 
-## Before going public
+## Before Modrinth and CurseForge
 
 1. Add the repository address to `fabric.mod.json` and the README.
 2. Run `python3 tools/package_release.py`, which rebuilds, writes checksums, audits and sorts files per site.
