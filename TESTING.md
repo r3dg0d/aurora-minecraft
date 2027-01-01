@@ -30,7 +30,7 @@ It can press keys, click, type, resize the window, change settings, take screens
 
 ## Checked for 0.2.0
 
-- Release JARs launched and driven on 26.1.2, 26.2, 26.3 and 26.4.1.
+- Release JARs launched and driven on 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1.
 - Thirteen places photographed without AURORA, with the interface only, and with five shader profiles; all compared by eye.
 - On 26.4.1 with eight other mods, both packs, and the settings, inventory and creative screens.
 

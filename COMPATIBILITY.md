@@ -6,10 +6,10 @@
 
 | File | Minecraft versions | Status |
 | --- | --- | --- |
-| `aurora-…+mc26.4.jar` | 26.4, 26.4.1 | 0.2.0 tested on 26.4.1, 0.1.0 on both |
+| `aurora-…+mc26.4.jar` | 26.4, 26.4.1 | Tested on both |
 | `aurora-…+mc26.3.jar` | 26.3 | Tested |
 | `aurora-…+mc26.2.jar` | 26.2 | Tested |
-| `aurora-…+mc26.1.jar` | 26.1, 26.1.1, 26.1.2 | 0.2.0 tested on 26.1.2, 0.1.0 on all three |
+| `aurora-…+mc26.1.jar` | 26.1, 26.1.1, 26.1.2 | Tested on all three |
 
 On every version: main menu, a new world, HUD, night aurora, inventory, pause menu and AURORA's settings. The deeper checks (16 container screens, recipe book, mounts, resolutions, benchmarks) were done on 26.4.1 only.
 

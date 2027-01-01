@@ -133,6 +133,10 @@ public final class Driver {
             case "hudedit" -> Skin.hudEditor(mc);
             case "photo" -> Skin.photo(mc);
             case "themeedit" -> Skin.themeEditor(mc);
+            case "ctrl" -> {
+                Input.hold(mc, a[1], true, InputConstants.MOD_CONTROL);
+                Input.hold(mc, a[1], false, InputConstants.MOD_CONTROL);
+            }
             case "hold" -> Input.hold(mc, a[1], a[2].equals("1"));
             case "drag" -> {
                 move(mc, Double.parseDouble(a[1]), Double.parseDouble(a[2]));
