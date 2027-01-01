@@ -2,7 +2,7 @@
 
 A client-side visual overhaul: glass that blurs the world behind it, motion that never holds you up, a living main menu, a HUD you can rearrange, and northern lights on some nights.
 
-- Four main menu landscapes drawn live, five layouts
+- Seven main menu landscapes drawn live, five layouts
 - Seven glass materials, themes, a theme editor, and colours from any picture
 - New inventory, chat and HUD, each with its own switch
 - Rain ripples, leaves, fireflies, embers and mist

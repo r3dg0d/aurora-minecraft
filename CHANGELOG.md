@@ -4,7 +4,7 @@ Versions follow [semantic versioning](https://semver.org).
 
 ## 0.2.0 (unreleased)
 
-- **Main menu:** four landscapes drawn live (valley, forest, city, and the original sky), five layouts (Aurora, Minimal, Cinematic, Classic+, Desktop), a panel with your recent worlds and first servers.
+- **Main menu:** seven landscapes drawn live (valley, forest, city, islands, rain, lake, End), five layouts (Aurora, Minimal, Cinematic, Classic+, Desktop), a panel with your recent worlds and first servers.
 - **Glass:** materials iNiR, Frosted, Liquid, Crystal, Smoked, OLED and Solid, with refraction, clarity, edge light and a light that follows the pointer.
 - **Inventory:** items lift, pop and travel between slots; rarity light, condition in per cent, and a preview of what is inside a shulker box.
 - **Chat:** styles iNiR, Minimal, Terminal, Messaging and Classic+, with faces, timestamps, search (Ctrl+F), right-click to copy and a button to jump to unread messages.
