@@ -231,7 +231,7 @@ public final class TitleStage {
         if (!this.arranged) {
             this.arrange();
         }
-        if (RecentPlaces.arrived() || this.recentIn.target() == 0.0F && !AuroraConfig.get().menu.recent) {
+        if (!Transitions.extractingLeaving() && RecentPlaces.arrived() || this.recentIn.target() == 0.0F && !AuroraConfig.get().menu.recent) {
             this.placeRecent();
         }
         Theme t = Draw.theme();
@@ -338,6 +338,9 @@ public final class TitleStage {
             return;
         }
         LocalDateTime now = LocalDateTime.now();
+        // The moon and bright curtains pass behind the clock.
+        float shadeW = large ? 104 : 84;
+        Draw.shadow(g, right - shadeW, top + 2, shadeW, large ? 32 : 20, 12, 22, 0.55F);
         Draw.textRight(g, Draw.styled(time(now), large ? Draw.Type.DISPLAY : Draw.Type.HEADING), right, top, ink());
         Draw.textRight(g, Draw.styled(now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())), Draw.Type.LABEL), right - 1, top + (large ? 26 : 14), soft);
     }
