@@ -15,6 +15,10 @@
 
 Needs Iris and Sodium. Copy the shader zip into `shaderpacks` (don't unpack it), then choose it under **Options → Video Settings → Shader Packs**. AURORA's own sky and colour effects step aside while any pack runs.
 
+## Resource pack
+
+Optional. Copy `aurora-resource-enhancements-….zip` into `resourcepacks` and enable it under **Options → Resource Packs**. It replaces rain, snow, splashes, clouds, sun, moon and the End sky. It works without the mod too.
+
 ## Opening the settings
 
 The palette button on the main or pause menu, or Mod Menu. You can also bind a key under **Controls → AURORA**.

@@ -3,73 +3,50 @@
 Everything here was measured on one machine. Treat it as a guide to relative cost, not a promise for yours.
 
 **Machine:** Core i9-14900K, GeForce RTX 4090 (NVIDIA 620.85), Linux, Java 25.
-**Game:** Minecraft 26.4.1 from release JARs, OpenGL, 3440×1440, render distance 12, no frame cap, vertical sync off.
-**Scene:** one fixed camera over a shoreline and forest, time frozen, HUD visible in spectator mode.
-**Method:** each configuration was measured for one second in several interleaved rounds within one session. The tables give the median frame time of the median round. Other programs were using the processor at the time, so 99th percentile times are noisier than medians. Compare numbers within a table, not between tables.
+**Game:** Minecraft 26.4.1 from release JARs, OpenGL, 3440×1440, render distance 16, with Sodium 0.9.4, no frame cap, vertical sync off.
+**Scene:** a village by the sea, one fixed camera.
+**Method:** each configuration was measured for two seconds in two or three interleaved rounds within one session. The tables give the median frame time of the median round. Other programs were using the processor at the time, so 99th percentile times are noisier than medians. Compare numbers within a table, not between tables.
 
 The unmodified game cannot be driven by the test harness without a mod loader. The baseline is therefore Fabric with Fabric API and the measuring mod, without AURORA.
 
-## By day
+## The mod, at night under a full aurora
 
-| Configuration | Median frame | Added by AURORA |
+The most expensive case: the aurora is set to appear and the camera looks up at it.
+
+| Preset | Median frame | 99th percentile |
 | --- | --- | --- |
-| Fabric without AURORA | 0.447 ms (2237 fps) | – |
-| AURORA installed, switched off | 0.463 ms | within noise |
-| Potato | 0.472 ms | about 0.02 ms |
-| Low | 0.525 ms | 0.08 ms |
-| Balanced | 0.573 ms | 0.13 ms |
-| High | 0.613 ms (1631 fps) | 0.17 ms |
-| Ultra, Cinematic, RTX 4090 | 0.613 ms | 0.17 ms |
+| Without AURORA (separate session, by day) | 0.55 ms (1,825 fps) | 1.56 ms |
+| AURORA installed, switched off | 0.52 ms (1,919 fps) | 1.30 ms |
+| Performance | 0.84 ms (1,193 fps) | 2.19 ms |
+| Balanced | 1.09 ms (917 fps) | 1.62 ms |
+| High | 1.29 ms (775 fps) | 2.02 ms |
+| Ultra | 1.61 ms (622 fps) | 2.49 ms |
+| Cinematic | 1.80 ms (554 fps) | 2.47 ms |
+| Experimental | 1.86 ms (536 fps) | 2.40 ms |
+| RTX 4090 | 1.87 ms (535 fps) | 2.68 ms |
 
-The baseline comes from a separate session under the same settings.
+With the inventory open over that view: High 1.31 ms, Ultra 1.57 ms. The blurred background adds next to nothing.
 
-## Aurora overhead at night
+## The shader pack, by day
 
-The camera looks up at a sky full of aurora, the most expensive case.
+Sodium and Iris 1.12.5. AURORA at its defaults.
 
-| Configuration | Median frame |
-| --- | --- |
-| AURORA switched off | 0.294 ms |
-| Potato | 0.510 ms |
-| Low | 0.662 ms |
-| Balanced | 0.905 ms |
-| High | 1.191 ms |
-| Ultra | 1.518 ms |
-| Cinematic, RTX 4090 | 1.850 ms (541 fps) |
+| Profile | Median frame | 99th percentile | Rounds ranged |
+| --- | --- | --- | --- |
+| Shaders off | 0.67 ms (1,495 fps) | 1.45 ms | one round |
+| PERFORMANCE | 3.75 ms (267 fps) | 5.69 ms | 3.5–4.0 ms |
+| BALANCED | 4.70 ms (213 fps) | 6.03 ms | 4.7–4.7 ms |
+| HIGH | 5.41 ms (185 fps) | 7.72 ms | 5.4–5.8 ms |
+| RTX4090 | 5.33 ms (188 fps) | 6.78 ms | 5.2–5.8 ms |
+| EXPERIMENTAL | 10.1 ms (99 fps) | 18.3 ms | 10.1–10.2 ms |
+| ULTRA | 10.7 ms (94 fps) | 15.4 ms | 7.5–13.9 ms |
+| CINEMATIC | 12.3 ms (82 fps) | 18.2 ms | 8.9–15.6 ms |
 
-An earlier version took 7.7 ms here at Ultra. The aurora is now drawn at half resolution with a cheaper shader and blended up.
-
-## With a menu open
-
-Pause menu over the world, world blur included.
-
-| Configuration | Median frame |
-| --- | --- |
-| AURORA switched off | 0.588 ms |
-| Potato (blur off) | 0.417 ms |
-| High | 0.582 ms |
-| Ultra | 0.557 ms |
-
-AURORA's blur replaces the game's own menu blur, so opening a menu costs no more than before.
-
-## With performance mods
-
-Sodium 0.9.4, Lithium 0.27.1 and ImmediatelyFast 1.18.1.
-
-| Configuration | Median frame |
-| --- | --- |
-| Those mods, AURORA switched off | 0.441 ms (2268 fps) |
-| Low | 0.441 ms |
-| High | 0.558 ms (1792 fps) |
-| Ultra | 0.558 ms |
-
-## With the shader pack
-
-Sodium, Iris 1.12.5, Lithium, ImmediatelyFast, EntityCulling and the AURORA shader pack at default settings: **2.638 ms (379 fps)** median, 2.80 ms at the 99th percentile.
+The RTX4090 profile was tuned to stay above 180 fps here. Its slowest frames do not: expect occasional dips to about 150. ULTRA and CINEMATIC varied a lot between rounds, so read those two as rough.
 
 ## If it is slow
 
-1. Settings → General → Preset. Start with Balanced, then Low.
+1. Settings → General → Preset. Start with Balanced, then Performance.
 2. Leave adaptive quality on. It steps effects down when frames miss the target and back up when there is room.
 3. Aurora detail is the most expensive setting at night. Blur is the most expensive one in menus.
 

@@ -32,19 +32,7 @@ Traced reflections are not included. The grid holds one colour per block, so a m
 
 ## Speed
 
-Village by day, 3440 x 1440, render distance 10, frame limit off, RTX 4090, Sodium and Iris only. Each figure comes from one 10 second run with the camera still. A large software build was using much of the processor at the time, which mostly affects the slowest frames.
-
-| Profile | Median frame | Average | Slowest 1% |
-| --- | --- | --- | --- |
-| PERFORMANCE | 3.67 ms | 256 fps | 103 fps |
-| BALANCED | 4.19 ms | 229 fps | 161 fps |
-| HIGH | 5.14 ms | 182 fps | 96 fps |
-| ULTRA | 7.59 ms | 128 fps | 54 fps |
-| RTX4090 | 8.02 ms | 125 fps | 99 fps |
-| EXPERIMENTAL | 9.86 ms | 102 fps | 83 fps |
-| CINEMATIC | 9.62 ms | 101 fps | 43 fps |
-
-Without shaders the same view ran at 1,687 fps on average.
+From 267 fps (PERFORMANCE) to 82 fps (CINEMATIC) at 3440 x 1440 on an RTX 4090. HIGH and RTX4090 stay around 185. Full table: [PERFORMANCE.md](../PERFORMANCE.md).
 
 ## Known limits
 

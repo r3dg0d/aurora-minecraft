@@ -11,9 +11,14 @@ RULES = {
     'private address': rb'\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b',
 }
 ALLOWED_MAIL = {b'noreply@anthropic.com'}
-BINARY_OK = re.compile(r'(assets/aurora/(font/aurora_\w+\.ttf|icon\.png|textures/particle/\w+\.png|sounds/\w+\.ogg)|docs/images/[\w-]+\.(png|webp|gif|jpg)|gradle/wrapper/gradle-wrapper\.jar|\.class|\.jar)$')
+BINARY_OK = re.compile(r'(assets/aurora/(font/aurora_\w+\.ttf|icon\.png|textures/particle/\w+\.png|sounds/\w+\.ogg)|docs/images/[\w-]+\.(png|webp|gif|jpg)|shaders/tex/noise\.png|gradle/wrapper/gradle-wrapper\.jar|\.class|\.jar)$')
 MOJANG = re.compile(r'(^|/)(net/minecraft/|com/mojang/|assets/minecraft/(textures|models|sounds|blockstates|shaders)/)')
 found = []
+# The companion resource pack replaces game textures, so its paths are the game's. Its contents must be exactly what our generator draws.
+def drawn_by_us():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('pack', pathlib.Path(__file__).with_name('build_resourcepack.py')); pack = importlib.util.module_from_spec(spec); spec.loader.exec_module(pack)
+    return pack.files()
 def scan(where, name, data):
     if MOJANG.search(name): found.append((where, name, 'path belongs to Minecraft'))
     if b'\0' in data[:4096] and not BINARY_OK.search(name): found.append((where, name, 'unexpected binary file'))
@@ -22,10 +27,13 @@ def scan(where, name, data):
         for m in re.finditer(rule, data):
             if m.group(0) not in ALLOWED_MAIL: found.append((where, name, f'{label}: {m.group(0)[:60].decode("utf-8", "replace")}'))
 def archive(where, data):
+    ours = drawn_by_us() if where.startswith('aurora-resource-enhancements-') else {}
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for i in z.infolist():
             if i.is_dir(): continue
-            body = z.read(i); scan(where, i.filename, body)
+            body = z.read(i)
+            if ours.get(i.filename) == body: continue
+            scan(where, i.filename, body)
             if i.filename.endswith('.jar') and 'wrapper' not in i.filename: archive(f'{where}!{i.filename}', body)
 git = lambda *a: subprocess.run(['git', *a], capture_output=True, check=True).stdout
 count = 0

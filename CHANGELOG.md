@@ -2,7 +2,22 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
-## 0.1.0 (unreleased)
+## 0.2.0 (unreleased)
+
+- **Main menu:** four landscapes drawn live (valley, forest, city, and the original sky), five layouts (Aurora, Minimal, Cinematic, Classic+, Desktop), a panel with your recent worlds and first servers.
+- **Glass:** materials iNiR, Frosted, Liquid, Crystal, Smoked, OLED and Solid, with refraction, clarity, edge light and a light that follows the pointer.
+- **Inventory:** items lift, pop and travel between slots; rarity light, condition in per cent, and a preview of what is inside a shulker box.
+- **Chat:** styles iNiR, Minimal, Terminal, Messaging and Classic+, with faces, timestamps, search (Ctrl+F), right-click to copy and a button to jump to unread messages.
+- **HUD:** gauges as bars, segments, numbers or the original icons; hotbar magnification; ready-made arrangements; movable experience bar and chat.
+- **World:** rain ripples, leaves, fireflies, embers, dust, snow flurries and mist that follow wind, weather and biome. Aurora surges and new palettes.
+- **Photo Mode, theme editor and themes from pictures.**
+- **Shader pack rebuilt:** deferred lighting, coloured block light, soft and contact shadows, reflections, volumetric clouds, temporal anti-aliasing, seven profiles, and experimental ray-traced bounce light. See [docs/shaders.md](docs/shaders.md).
+- **New resource pack:** AURORA Resource Enhancements.
+- Worlds and dimensions fade in. Loading screens match the theme.
+- The preset *Low* is now called *Performance*, and *Experimental* is new.
+- Fixed: menu icons were freed while the menu was still fading out.
+
+## 0.1.0 (not released)
 
 First version, for Minecraft 26.1 to 26.4.1.
 

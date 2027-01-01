@@ -3,7 +3,7 @@
 name: Prepare release
 on:
   workflow_dispatch:
-    inputs: { version: { description: "Version, such as 0.1.0", required: true } }
+    inputs: { version: { description: "Version, such as 0.2.0", required: true } }
 permissions: { contents: read }
 jobs:
   draft:
@@ -17,5 +17,5 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - uses: gradle/actions/setup-gradle@v4
       - run: python3 tools/package_release.py
-      - run: gh release create "v$VERSION" --draft --title "AURORA $VERSION" --notes-file CHANGELOG.md dist/*
+      - run: gh release create "v$VERSION" --draft --title "AURORA $VERSION" --notes-file CHANGELOG.md dist/github/*
         env: { GH_TOKEN: "${{ github.token }}", VERSION: "${{ inputs.version }}" }

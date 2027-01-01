@@ -1,28 +1,32 @@
 # Project status
 
-**0.1.0, built and tested locally. Not published anywhere.** Last updated 31 December 2026.
+**0.2.0, built and tested locally. Not published anywhere.** Last updated 31 December 2026.
 
-| Phase | State |
+*Seen* means launched and looked at. *Partly* says what is missing.
+
+| Area | State |
 | --- | --- |
-| Discovery and foundation | Done |
-| Playable interface | Done |
-| Interface coverage: menus, 16 containers, HUD, chat, toasts, settings | Done |
-| World: auroras, bloom, grading, optional Iris shader pack | Done |
-| Integration: desktop colours, Mod Menu, extension API, presets, themes | Done |
-| Optimisation and measurements | Done, on one machine |
-| Minecraft 26.1–26.4.1 | Done, every version launched |
-| Docs, licences, audit, packages | Done |
+| Main menu: landscapes, five layouts, recent places | Seen |
+| Glass materials, liquid glass | Seen |
+| Inventory, tooltips, containers | Seen |
+| Chat styles, faces, timestamps, unread button | Seen |
+| Chat search and right-click copy | Built, not tried in play |
+| HUD gauges, arrangements, editor | Seen |
+| Motion: screens, HUD, slots, worlds and dimensions | Seen |
+| Ambient particles, aurora surges and palettes | Seen. Cherry leaves and desert dust not caught on camera |
+| Photo Mode, theme editor, themes from pictures | Seen. Dropping files onto the window not tried |
+| Shader pack, seven profiles | Seen. Works on OpenGL with NVIDIA only so far |
+| Ray-traced bounce light | Experimental. Whole blocks only, no mirrors, no RT cores |
+| Distant Horizons in the shader pack | Missing |
+| Resource pack | Partly: sky and weather only, no block textures |
+| Minecraft 26.1.2, 26.2, 26.3, 26.4.1 | Seen, every release JAR |
+| AMD, Intel, Windows, macOS, real servers | Not tested |
+| Interface sounds | Never judged by ear. Off unless turned on |
 | Publication | Waiting for the owner's decision |
-
-## Not done
-
-- Camera polish options and an original resource pack. See [ROADMAP.md](ROADMAP.md).
-- Testing on AMD or Intel graphics, Windows, macOS and multiplayer servers.
-- Other mods on Minecraft 26.1–26.3.
-- Judging the interface sounds by ear. They are off unless turned on.
 
 ## Before publishing
 
 1. Choose the repository address and add it to `fabric.mod.json` and the README.
-2. Run `python3 tools/package_release.py`, which rebuilds, writes checksums and audits.
-3. Set the repository variable `RELEASES_ENABLED` to allow the release workflow. It only ever makes drafts.
+2. Run `python3 tools/package_release.py`, which rebuilds, writes checksums, audits and sorts files per site.
+3. Follow [release/README.md](release/README.md).
+4. Set the repository variable `RELEASES_ENABLED` to allow the release workflow. It only ever makes drafts.

@@ -28,7 +28,8 @@ jobs:
         run: python3 tools/check_format.py
       - name: Secrets, private paths and unlisted assets, including history
         run: python3 tools/audit.py --history
-      - name: Shader pack builds reproducibly
+      - name: Shader and resource packs build reproducibly
         run: |
           python3 tools/build_shaderpack.py ci a && python3 tools/build_shaderpack.py ci b
+          python3 tools/build_resourcepack.py ci a && python3 tools/build_resourcepack.py ci b
           diff -r a b

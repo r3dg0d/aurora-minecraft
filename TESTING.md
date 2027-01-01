@@ -7,10 +7,11 @@
 | Build and unit tests | `gradle build` |
 | Another Minecraft version | `gradle build -Pmc=26.1` (or `26.2`, `26.3`) |
 | Hooks still exist in a version | `python3 tools/check_mixins.py SOURCES REFERENCE_JAR TARGET_JAR` |
+| Same places, different looks | `python3 tools/visual_qa.py prepare`, then `shoot LOOK`, then `sheet` |
 | Formatting | `python3 tools/check_format.py` |
 | Private data in files and history | `python3 tools/audit.py --history` |
 
-The 22 unit tests cover animation timing at different frame rates, reversing animations, colour contrast, theme and config parsing, damaged config files, translations, adaptive quality and aurora timing.
+The 33 unit tests cover animation timing at different frame rates, reversing animations, colour contrast, theme and config parsing, damaged config files, translations, adaptive quality, aurora timing, photo looks and picture themes.
 
 ## In the game
 
@@ -26,6 +27,14 @@ bench 2 inventory
 ```
 
 It can press keys, click, type, resize the window, change settings, take screenshots and measure frame times. Without AURORA installed it still works, apart from the settings commands, which is how baselines are measured.
+
+## Checked for 0.2.0
+
+- Release JARs launched and driven on 26.1.2, 26.2, 26.3 and 26.4.1.
+- Thirteen places photographed without AURORA, with the interface only, and with five shader profiles; all compared by eye.
+- On 26.4.1 with eight other mods, both packs, and the settings, inventory and creative screens.
+
+The container, resolution and Vulkan checks below were not repeated in full.
 
 ## Checked by hand for 0.1.0
 

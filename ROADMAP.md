@@ -3,15 +3,16 @@
 Not promises, and in no particular order. What works today is in the [changelog](CHANGELOG.md).
 
 **Interface**
-- Menu layouts beyond Aurora, and moving menu buttons
+- Moving individual menu buttons
 - Notification styles and a notification history
-- Chat tabs, search and timestamps
+- Chat tabs
 - Quick panel for frequently changed settings
 
 **World**
 - Camera polish: smooth zoom and gentle movement easing
-- Restyled particles and clouds without a shader pack
-- A companion resource pack
+- Restyled clouds without a shader pack
+- Ray-traced reflections, and motion information for mobs, in the shader pack
+- Distant Horizons support in the shader pack
 
 **Platform**
 - Live palettes for more desktops through extensions

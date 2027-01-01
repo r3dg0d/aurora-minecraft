@@ -13,3 +13,4 @@ run/
 .vscode/
 logs/
 dist/
+dist-media/
